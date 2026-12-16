@@ -1,0 +1,50 @@
+[project]
+name = "event-watchdog"
+version = "0.1.0"
+description = "Intelligent Observability & Event Watchdog: log parsing, anomaly detection, signed webhook alerts and a health dashboard."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115",             # API framework (ADR: API-first, OpenAPI docs)
+    "uvicorn[standard]>=0.32",    # ASGI server for the app
+    "sqlalchemy>=2.0.36",         # ORM, SQLite now, Postgres by config (ADR 0002)
+    "pydantic>=2.9",              # request/response schemas
+    "pydantic-settings>=2.6",     # typed settings from env / .env
+    "jinja2>=3.1",                # dashboard templates
+    "httpx>=0.28",                # webhook client and FastAPI TestClient
+    "python-multipart>=0.0.18",   # multipart parsing for POST /api/v1/logs/upload
+    "numpy>=2.1",                 # feature matrices for the Isolation Forest
+    "scikit-learn>=1.6",          # Isolation Forest detector (ADR 0003)
+]
+
+[project.scripts]
+watchdog = "event_watchdog.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/event_watchdog"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]

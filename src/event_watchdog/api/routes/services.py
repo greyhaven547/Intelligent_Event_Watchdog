@@ -19,7 +19,9 @@ MAX_STATS_ROWS = 2000
 
 @router.get("/services", response_model=list[ServiceHealth])
 def list_services(session: SessionDep, settings: SettingsDep) -> list[ServiceHealth]:
+    """Health per service, from completed windows. The baseline is the one the detector used."""
     ws = settings.effective_window_seconds
+    now = datetime.now(UTC)
     services = session.scalars(
         select(WindowStat.service).where(WindowStat.window_seconds == ws).distinct()
     ).all()
@@ -35,15 +37,21 @@ def list_services(session: SessionDep, settings: SettingsDep) -> list[ServiceHea
                 select(WindowStat)
                 .where(WindowStat.service == service, WindowStat.window_seconds == ws)
                 .order_by(WindowStat.window_start.desc())
-                .limit(TREND_WINDOWS)
+                .limit(TREND_WINDOWS + 1)
             ).all()
         )
+        # Leave out the window that is still filling up, unless it is all we have.
+        recent = [w for w in recent if w.window_end <= now][:TREND_WINDOWS] or recent[:1]
+        latest = recent[0]
+        flagged = next((w.flagged for w in recent if w.processed), False)
+        baseline = next(
+            (w.baseline_error_ratio for w in recent if w.baseline_error_ratio is not None), None
+        )
+        if baseline is None:  # nothing scored yet
+            baseline = statistics.median(w.error_ratio for w in recent)
         recent.reverse()
-        latest = recent[-1]
-        clean = [w.error_ratio for w in recent if not w.flagged]
-        baseline = statistics.median(clean) if clean else 0.0
         alert_id = open_alerts.get(service)
-        status = "critical" if alert_id else "degraded" if latest.flagged else "healthy"
+        status = "critical" if alert_id else "degraded" if flagged else "healthy"
         out.append(
             ServiceHealth(
                 service=service,

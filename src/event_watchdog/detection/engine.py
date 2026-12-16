@@ -11,6 +11,7 @@ Per window:
 import logging
 import math
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -92,6 +93,8 @@ class WindowVerdict:
     score: float
     features: dict
     anomaly: Anomaly | None = None
+    baseline: float | None = None  # expected error ratio; None while the window is not scorable
+    exit_ratio: float | None = None  # below this, a window counts as recovered (ADR 0004)
 
 
 class DetectionEngine:
@@ -103,6 +106,8 @@ class DetectionEngine:
         self._recent_len = max(EWMA_SPAN, cfg.consecutive_windows)
         self._novelty_warmup = math.ceil(cfg.novelty_horizon_seconds / cfg.window_seconds)
         self._cache: dict[tuple[str, int], _History] = {}
+        # Called for every scored window, inside the same transaction (used by the alert engine).
+        self.on_window: Callable[[Session, WindowStat, WindowVerdict], object] | None = None
 
     # History --------------------------------------------------------------------------------
     #
@@ -176,6 +181,10 @@ class DetectionEngine:
             return WindowVerdict(False, None, 0.0, {"skipped": "warming_up_or_low_volume"})
 
         baseline = compute_baseline(clean[: self.cfg.baseline_windows], stat.total)
+        trigger_delta = max(self.cfg.stats.z_threshold * baseline.sigma, self.cfg.stats.min_delta)
+        exit_ratio = baseline.center + trigger_delta / 2  # halfway back to normal
+        stat.baseline_error_ratio = float(baseline.center)  # kept for the dashboard's trend chart
+        stat.trigger_error_ratio = float(baseline.center + trigger_delta)
         novelty_ready = len(clean) >= self.cfg.min_history + self._novelty_warmup
         ctx = DetectionContext(stat, clean, recent, baseline, novelty_ready)
         s_res = self.stats.evaluate(ctx)
@@ -191,7 +200,9 @@ class DetectionEngine:
                     "p95_latency_ms": stat.p95_latency_ms, "iforest_flag": i_res.flagged,
                     "iforest_counted": i_counts}  # fmt: skip
         if not (s_res.flagged or i_counts):
-            return WindowVerdict(False, None, 0.0, features)
+            return WindowVerdict(
+                False, None, 0.0, features, baseline=baseline.center, exit_ratio=exit_ratio
+            )
 
         stat.flagged = True
         method = (
@@ -202,7 +213,9 @@ class DetectionEngine:
             else DetectionMethod.IFOREST
         )
         score = max(s_res.score if s_res.flagged else 0.0, i_res.score if i_counts else 0.0)
-        verdict = WindowVerdict(True, str(method), score, features)
+        verdict = WindowVerdict(
+            True, str(method), score, features, baseline=baseline.center, exit_ratio=exit_ratio
+        )
         verdict.anomaly = self._persist(session, stat, recent, verdict)
         return verdict
 
@@ -305,7 +318,9 @@ class DetectionEngine:
                 for wid in ids:
                     stat = session.get(WindowStat, wid)
                     if stat is not None and not stat.processed:
-                        self.process_window(session, stat)
+                        verdict = self.process_window(session, stat)
+                        if self.on_window is not None:
+                            self.on_window(session, stat, verdict)
                         done += 1
                 session.commit()
         finally:

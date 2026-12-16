@@ -22,7 +22,7 @@ ACCEPTED_TYPES = {
 UPLOAD_EXTENSIONS = (".log", ".txt", ".jsonl", ".ndjson")
 
 
-async def _read_limited(request: Request, limit: int) -> bytes:
+async def read_limited(request: Request, limit: int) -> bytes:
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
         raise HTTPException(413, f"body larger than {limit} bytes")
@@ -52,7 +52,7 @@ async def ingest_batch(request: Request, settings: SettingsDep) -> IngestRespons
     ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
     if ctype not in ACCEPTED_TYPES:
         raise HTTPException(415, f"content-type must be one of {sorted(ACCEPTED_TYPES)}")
-    body = await _read_limited(request, MAX_BODY_BYTES)
+    body = await read_limited(request, MAX_BODY_BYTES)
     lines = [ln for ln in body.decode("utf-8", errors="replace").splitlines() if ln.strip()]
     if len(lines) > MAX_LINES:
         raise HTTPException(413, f"batch has {len(lines)} lines; maximum is {MAX_LINES}")

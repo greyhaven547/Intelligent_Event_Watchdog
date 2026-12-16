@@ -7,13 +7,19 @@ from event_watchdog import __version__
 
 
 def _cmd_dev(args: argparse.Namespace) -> int:
+    import os
+
     import uvicorn
 
-    from event_watchdog.core.config import get_settings
+    from event_watchdog.core.config import DEFAULT_WEBHOOK_URL, get_settings
 
     settings = get_settings()
     host = args.host or settings.host
     port = args.port or settings.port
+    if settings.webhook_url == DEFAULT_WEBHOOK_URL:  # the built-in sink runs on our own port
+        sink_host = "127.0.0.1" if host == "0.0.0.0" else host
+        os.environ["WATCHDOG_WEBHOOK_URL"] = f"http://{sink_host}:{port}/api/v1/sim/webhook-sink"
+        get_settings.cache_clear()
     print(f"Event Watchdog {__version__}: http://{host}:{port}  (API docs: /docs)")
     uvicorn.run(
         "event_watchdog.api.app:create_app",

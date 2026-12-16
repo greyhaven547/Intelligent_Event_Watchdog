@@ -1,10 +1,12 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from event_watchdog.core.config import Settings
+from event_watchdog.core.db import init_db, make_engine
 from event_watchdog.models import (
     Alert,
     Anomaly,
@@ -72,6 +74,15 @@ def test_window_stats_unique_per_service_window(session: Session) -> None:
     session.add(WindowStat(service="auth", window_start=T0, window_seconds=60))
     with pytest.raises(IntegrityError):
         session.commit()
+
+
+def test_outdated_database_fails_with_a_clear_message(settings: Settings) -> None:
+    engine = make_engine(settings.database_url)
+    with engine.begin() as conn:
+        conn.execute(text("CREATE TABLE alerts (id INTEGER PRIMARY KEY)"))
+    with pytest.raises(RuntimeError, match="older version"):
+        init_db(engine)
+    engine.dispose()
 
 
 def test_empty_window_error_ratio_is_zero() -> None:

@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import DateTime, Engine, create_engine, event
+from sqlalchemy import DateTime, Engine, create_engine, event, inspect
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.types import TypeDecorator
 
@@ -85,6 +85,20 @@ def init_db(engine: Engine) -> None:
     from event_watchdog import models  # noqa: F401  (registers models on Base)
 
     Base.metadata.create_all(engine)
+    _check_schema(engine)
+
+
+def _check_schema(engine: Engine) -> None:
+    """create_all never alters existing tables, so fail clearly if the file is out of date."""
+    inspector = inspect(engine)
+    for table in Base.metadata.sorted_tables:
+        existing = {c["name"] for c in inspector.get_columns(table.name)}
+        missing = sorted(set(table.columns.keys()) - existing)
+        if missing:
+            raise RuntimeError(
+                f"database table {table.name!r} is from an older version (missing {missing}); "
+                "move or delete the database file and start again"
+            )
 
 
 @contextmanager

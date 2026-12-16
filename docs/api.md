@@ -35,7 +35,7 @@ Response `202`:
 [{"service": "payments", "status": "critical", "error_ratio": 0.21, "baseline_error_ratio": 0.012,
   "requests_last_window": 840, "open_alert_id": 7, "trend": [0.01, 0.012, 0.09, 0.21]}]
 ```
-`status` is `healthy`, `degraded` (flagged but not yet persistent) or `critical` (open alert). `trend` is the error ratio for the last 30 windows.
+`status` is `healthy`, `degraded` (flagged but not yet persistent) or `critical` (open alert). `trend` is the error ratio for the last 30 completed windows. `baseline_error_ratio` is the latest one the detector used.
 
 ### `GET /api/v1/stats?service=payments&from=...&to=...`
 `service` optional, `from`/`to` default to the last hour. Max 2000 rows.
@@ -55,25 +55,31 @@ Response `202`:
 
 ### `GET /api/v1/alerts?status=open|resolved&limit=50`
 ```json
-[{"id": 7, "service": "payments", "severity": "critical", "status": "open", "reason": "Error ratio 21% vs baseline 1.2% for 3 windows",
-  "opened_at": "2026-12-16T09:03:05Z", "resolved_at": null, "delivery_status": "delivered"}]
+[{"id": 7, "service": "payments", "severity": "high", "status": "open", "reason": "Error ratio 21.0% vs baseline 1.2% for 3 windows",
+  "opened_at": "2026-12-16T09:03:00Z", "resolved_at": null, "peak_error_ratio": 0.21, "baseline_error_ratio": 0.012,
+  "delivery_status": "delivered"}]
 ```
+`severity` is `warning`, `high` or `critical`; `delivery_status` is `pending`, `delivered` or `failed`. `baseline_error_ratio` is null if there was no baseline yet. Newest first.
 
 ### `GET /api/v1/alerts/{id}`
 Everything above, plus:
 ```json
 {"anomalies": [/* anomaly objects */],
  "sample_errors": ["2026-12-16T09:01:12Z ERROR payments Card processor timeout ..."],
- "explanation": "payments error ratio rose to 21% (baseline 1.2%) for 3 minutes. Statistical and ML detectors both fired. Top signal: a new error signature 'Card processor timeout'.",
- "deliveries": [{"attempt": 1, "status_code": 500, "latency_ms": 12, "at": "..."},
-                {"attempt": 2, "status_code": 200, "latency_ms": 9, "at": "..."}]}
+ "explanation": "payments error ratio peaked at 21.0% (normal is 1.2%) over 3 minutes. ...",
+ "deliveries": [{"attempt": 1, "url": "...", "status_code": 500, "latency_ms": 12, "response_snippet": "...", "error": null, "at": "..."},
+                {"attempt": 2, "url": "...", "status_code": 200, "latency_ms": 9, "response_snippet": "...", "error": null, "at": "..."}]}
 ```
+`status_code` is null and `error` is set when no response arrived. `anomalies` is empty if only the error ceiling opened the alert.
 `404` if not found.
 
 ## Simulation (demo and testing)
 
 ### `POST /api/v1/sim/webhook-sink`
-Built-in webhook receiver. Requires `X-Watchdog-Signature` and `X-Watchdog-Timestamp`. `200 {"received": true}` if valid, `401` if the signature is wrong, `500` when the failure mode says to fail.
+Built-in webhook receiver. Requires `X-Watchdog-Signature` and `X-Watchdog-Timestamp`. `200 {"received": true, "duplicate": false}` if valid, `401` if the signature is missing, wrong or older than 5 minutes, `400` if the body is not a JSON object with an `idempotency_key`, `500` when the failure mode says to fail.
+
+### `GET /api/v1/sim/webhook-sink`
+`{"mode": "off", "receipts": [{"at": "...", "idempotency_key": "alert-7", "payload": {...}}]}`. The last 50 accepted webhooks, newest first, kept in memory only.
 
 ### `PUT /api/v1/sim/webhook-sink/mode`
 `{"mode": "off" | "fail_first" | "always_fail"}`. Sets the sink failure mode.
@@ -109,10 +115,10 @@ Response `201`:
 | Table | Key columns |
 |---|---|
 | `log_events` | id, ts, service, level, message, signature, request_id, latency_ms (null), raw. **Bounded sample:** at most `WATCHDOG_SAMPLE_PER_WINDOW` (20) lines per service per window, errors first; deleted after `WATCHDOG_RAW_RETENTION_HOURS` (24). |
-| `window_stats` | id, service, window_start, window_seconds, total, errors, warnings, p95_latency_ms (null), latency_hist (JSON bucket counts, mergeable), new_signatures, novel_errors (errors whose signature was first seen within 10 min), flagged, processed (picked up by the detection worker), sampled_lines, dropped_lines. Counts every line, so totals are exact even when raw lines are dropped. Unique on (service, window_start, window_seconds). Kept `WATCHDOG_STATS_RETENTION_DAYS` (30). |
+| `window_stats` | id, service, window_start, window_seconds, total, errors, warnings, p95_latency_ms (null), latency_hist (JSON bucket counts, mergeable), new_signatures, novel_errors (errors whose signature was first seen within 10 min), flagged, processed (picked up by the detection worker), baseline_error_ratio and trigger_error_ratio (what the detector compared the window with, null if not scored), sampled_lines, dropped_lines. Counts every line, so totals are exact even when raw lines are dropped. Unique on (service, window_start, window_seconds). Kept `WATCHDOG_STATS_RETENTION_DAYS` (30). |
 | `error_signatures` | id, service, signature, first_seen, last_seen, count. Unique on (service, signature). Used for new-signature detection. |
 | `anomalies` | id, service, window_start, window_end, score, method, features (JSON), alert_id (null) |
-| `alerts` | id, service, severity, status, reason, explanation, opened_at, resolved_at, peak_error_ratio, healthy_streak, sample_errors (JSON, up to 10 lines copied at open time so they survive the raw-line purge) |
+| `alerts` | id, service, severity, status, reason, explanation, opened_at, resolved_at, peak_error_ratio, baseline_error_ratio (null), breach_windows, delivery_status, healthy_streak, sample_errors (JSON, up to 10 lines copied at open time so they survive the raw-line purge) |
 | `webhook_deliveries` | id, alert_id, url, attempt, status_code (null on timeout), latency_ms, response_snippet, error, at |
 | `eval_runs` | id, seed, created_at, config (JSON), watchdog_metrics (JSON), baseline_metrics (JSON) |
 

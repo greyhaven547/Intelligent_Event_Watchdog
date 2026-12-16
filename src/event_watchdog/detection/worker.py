@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from event_watchdog.alerting.engine import AlertConfig, AlertEngine
 from event_watchdog.core.config import Settings
 from event_watchdog.core.db import WRITE_LOCK
 from event_watchdog.detection.engine import DetectionConfig, DetectionEngine, purge_expired
@@ -20,6 +21,7 @@ class DetectionWorker:
         self.factory = factory
         self.settings = settings
         self.engine = DetectionEngine(DetectionConfig.from_settings(settings))
+        self.engine.on_window = AlertEngine(AlertConfig.from_settings(settings)).on_window
         self._task: asyncio.Task[None] | None = None
         self._last_purge = 0.0
         self.windows_processed = 0

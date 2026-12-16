@@ -1,6 +1,6 @@
 """SQLAlchemy models. Column sets follow docs/api.md; retention rules follow ADR 0002."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -46,6 +46,12 @@ class AlertStatus(StrEnum):
     RESOLVED = "resolved"
 
 
+class DeliveryStatus(StrEnum):
+    PENDING = "pending"
+    DELIVERED = "delivered"
+    FAILED = "failed"
+
+
 class LogEvent(Base):
     """Bounded raw-line sample: at most N per service per window, purged after retention."""
 
@@ -89,12 +95,19 @@ class WindowStat(Base):
     novel_errors: Mapped[int] = mapped_column(Integer, default=0)
     flagged: Mapped[bool] = mapped_column(Boolean, default=False)
     processed: Mapped[bool] = mapped_column(Boolean, default=False)
+    # What the detector compared this window with. Null if the window was not scored.
+    baseline_error_ratio: Mapped[float | None] = mapped_column(Float, nullable=True)
+    trigger_error_ratio: Mapped[float | None] = mapped_column(Float, nullable=True)
     sampled_lines: Mapped[int] = mapped_column(Integer, default=0)
     dropped_lines: Mapped[int] = mapped_column(Integer, default=0)
 
     @property
     def error_ratio(self) -> float:
         return self.errors / self.total if self.total else 0.0
+
+    @property
+    def window_end(self) -> datetime:
+        return self.window_start + timedelta(seconds=self.window_seconds)
 
 
 class ErrorSignature(Base):
@@ -124,7 +137,10 @@ class Alert(Base):
     opened_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     peak_error_ratio: Mapped[float] = mapped_column(Float, default=0.0)
+    baseline_error_ratio: Mapped[float | None] = mapped_column(Float, nullable=True)
+    breach_windows: Mapped[int] = mapped_column(Integer, default=0)
     healthy_streak: Mapped[int] = mapped_column(Integer, default=0)
+    delivery_status: Mapped[str] = mapped_column(String(16), default=DeliveryStatus.PENDING)
     sample_errors: Mapped[list[str]] = mapped_column(JSON, default=list)
 
     anomalies: Mapped[list["Anomaly"]] = relationship(back_populates="alert")

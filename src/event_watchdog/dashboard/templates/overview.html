@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1 class="sr-only">Overview</h1>
+<div id="overview" hx-get="/ui/overview" hx-trigger="every 5s">{% include "_overview.html" %}</div>
+{% endblock %}

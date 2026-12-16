@@ -1,0 +1,20 @@
+{# Status is always icon + text, never colour alone. #}
+{% macro badge(label) %}
+{%- set styles = {
+  "healthy": ("●", "text-good", "border-good/40"),
+  "degraded": ("◆", "text-warn", "border-warn/40"),
+  "warning": ("◆", "text-warn", "border-warn/40"),
+  "high": ("▲", "text-serious", "border-serious/50"),
+  "critical": ("■", "text-bad", "border-bad bg-bad/15"),
+} -%}
+{%- set icon, colour, frame = styles.get(label, ("●", "text-muted", "border-line")) -%}
+<span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-0.5 text-xs font-medium {{ frame }}"><span class="{{ colour }}" aria-hidden="true">{{ icon }}</span>{{ label|capitalize }}</span>
+{%- endmacro %}
+
+{% macro tile(label, value, note) %}
+<div class="rounded-lg border border-line bg-panel px-4 py-3">
+  <div class="text-muted">{{ label }}</div>
+  <div class="mt-1 text-3xl font-semibold">{{ value }}</div>
+  <div class="mt-1 text-xs text-muted">{{ note }}</div>
+</div>
+{% endmacro %}

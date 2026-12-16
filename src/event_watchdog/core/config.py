@@ -5,6 +5,8 @@ from functools import lru_cache
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+DEFAULT_WEBHOOK_URL = "http://127.0.0.1:8000/api/v1/sim/webhook-sink"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -50,8 +52,10 @@ class Settings(BaseSettings):
     # Generator (ADR 0001)
     live_generator: bool = False  # stream simulated logs in-process (demo)
     backfill_hours: float = Field(2.0, ge=0)
+    demo_backfill_hours: float = Field(0.5, ge=0)  # shorter, so a demo starts quickly
     generator_seed: int = 42
     generator_rate_scale: float = Field(1.0, gt=0)
+    demo_generator_rate_scale: float = Field(10.0, gt=0)  # 5 s windows need more lines to score
 
     # Retention (ADR 0002)
     sample_per_window: int = Field(20, ge=0)
@@ -63,12 +67,19 @@ class Settings(BaseSettings):
     demo_alert_cooldown_seconds: int = Field(60, ge=0)
     resolve_windows: int = Field(5, ge=1)
     error_ceiling: float = Field(0.5, gt=0, le=1)
+    ceiling_min_seconds: int = Field(10, ge=1)  # breach must last this long (1 window at 60 s)
+    ceiling_min_errors: int = Field(5, ge=1)
+    severity_high_ratio: float = Field(0.10, gt=0, le=1)
+    severity_critical_ratio: float = Field(0.25, gt=0, le=1)
+    severity_long_windows: int = Field(15, ge=1)
 
     # Webhook (ADR 0005)
-    webhook_url: str = "http://127.0.0.1:8000/api/v1/sim/webhook-sink"
+    webhook_url: str = DEFAULT_WEBHOOK_URL
     webhook_secret: str = "dev-secret-change-me"
     webhook_max_attempts: int = Field(3, ge=1)
     webhook_timeout_seconds: float = Field(5.0, gt=0)
+    webhook_backoff_seconds: float = Field(1.0, ge=0)  # doubles after each failed attempt
+    webhook_tolerance_seconds: int = Field(300, ge=1)  # sink rejects older signatures (replay)
 
     # Optional LLM explainer (ADR 0006)
     llm_enabled: bool = False
@@ -81,6 +92,14 @@ class Settings(BaseSettings):
     @property
     def effective_consecutive_windows(self) -> int:
         return self.demo_consecutive_windows if self.demo_mode else self.consecutive_windows
+
+    @property
+    def effective_backfill_hours(self) -> float:
+        return self.demo_backfill_hours if self.demo_mode else self.backfill_hours
+
+    @property
+    def effective_generator_rate_scale(self) -> float:
+        return self.demo_generator_rate_scale if self.demo_mode else self.generator_rate_scale
 
     @property
     def effective_alert_cooldown_seconds(self) -> int:

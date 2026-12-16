@@ -220,3 +220,109 @@ Finding reported rather than tuned: the Isolation Forest is a secondary signal (
 
 ---
 
+## 8. 2026-12-16 15:01 (Elapsed 6:19)
+
+**Prompt:**
+
+```
+lets start with prompt 6
+```
+
+**Plan prompt referenced:** plan.md Prompt 6 (alerts and the simulated webhook):
+
+```
+Implement alerting and the simulated webhook in src/watchdog/alerting. Plan first.
+
+- Alert rules: an anomaly or a hard error-rate ceiling opens an Alert. Dedupe so one ongoing incident yields one alert. Cooldown before a re-alert. Severity from error ratio, duration and whether gateway is affected. Auto-resolve after a quiet period.
+- Webhook dispatcher: POST a JSON payload with an idempotency key, signed with an HMAC-SHA256 header. Retries with exponential backoff on timeouts and 5xx. Every attempt recorded in WebhookDelivery.
+- Built-in sink at POST /api/v1/sim/webhook-sink: verifies the signature, returns 200, and supports an optional failure mode (for example fail the first attempt) so the demo shows a retry.
+- GET /api/v1/alerts and GET /api/v1/alerts/{id} with anomaly details, example error lines and delivery history.
+- Each alert gets a plain-English explanation from a deterministic template that uses only alert data (src/watchdog/explain).
+- Tests: one incident gives one alert, two separated incidents give two, signature verification, retry then success, no re-fire during cooldown.
+```
+
+**Outcome:** Nothing was built in this turn: the single large shell command was too long for Windows and did not run. Prompt 6 was redone in entry 9.
+
+---
+
+## 2026-12-16 15:18
+
+**Prompt:**
+
+``nPasted text #1 what is failing
+``n
+**Outcome:** _in progress_
+
+---
+
+## 9. 2026-12-16 15:30 (Elapsed 6:47)
+
+**Prompt:**
+
+```
+The server or the connection failed. Continue from where you left off. This doesn’t approve anything new.
+That last command failed because it was too long for Windows, so none of it ran. Don't use big shell heredocs or inline Python scripts for edits. Use the Write and Edit tools one file at a time, and keep shell commands short.
+
+First run git status to confirm what is and isn't changed. Then redo Prompt 6 (alerts and the simulated webhook) file by file, in this order: models and config, detection hooks, alert engine, webhook dispatcher and sink, schemas and routes, app wiring. Run lint and tests after each group. Update prompts.md with this message and report Elapsed Time.
+```
+
+**Plan prompt referenced:** plan.md Prompt 6 (reproduced in entry 8).
+
+**Outcome:** Prompt 6 built file by file in the six groups, with lint and tests run after each:
+- Alert engine: one alert per incident, 50% ceiling, cooldown with a higher-severity override, resolve after 5 healthy windows, template explanation.
+- Signed webhook with retries and a delivery log, the built-in sink with failure modes, and the alerts endpoints.
+- ADR 0004, ADR 0005 and api.md updated. 103 tests pass, lint is clean.
+
+One test failed on the way (exit level, pipeline version): small unflagged rises join the baseline, so the alert resolved. I replaced it with a direct alert-engine test and documented the behaviour in ADR 0004.
+
+Live check (5 s demo windows): at the default log volume an injected payments incident opened **no** alert, because most windows had fewer than 5 requests. At 10x volume it opened one critical alert about 17 s after the start; the webhook got a 500, then a 200 on retry, and the alert resolved. Both runs also opened one alert on checkout during the clean backfill (a false positive). Neither issue is fixed yet.
+
+---
+
+## 10. 2026-12-16 15:45 (Elapsed 7:02)
+
+**Prompt:**
+
+```
+yes to both, then start prompt 7
+```
+
+("Both" refers to my two questions: use 10x log volume by default in demo mode, and delete the old `data/watchdog.db` with its `-wal` and `-shm` files.)
+
+**Plan prompt referenced:** plan.md Prompt 7 (dashboard), copied by the agent:
+
+```
+Build the dashboard in src/watchdog/dashboard with Jinja2, HTMX, Chart.js and Tailwind via CDN. It should look like a real internal SRE tool: dark theme, clean spacing, consistent typography, no clutter.
+
+Pages:
+1. Overview: KPI tiles (services healthy, open alerts, errors in the last hour, webhook success rate), a health grid with a status color and an error-rate sparkline per service, and a recent alerts list. HTMX polling every 5 seconds.
+2. Service detail: error-rate trend chart with anomaly markers and the baseline band, plus recent error samples.
+3. Alerts: table with severity badges and status. Alert detail shows the anomaly score, contributing features, example error lines, the explanation, and the webhook delivery timeline (attempts, status codes).
+4. Controls (dev only): inject an incident, toggle webhook failure mode.
+5. Evaluation page: placeholder card for now. The evaluation harness is the next prompt.
+
+Give me text wireframes first. Then build one page at a time and let me check each in the browser.
+```
+
+**Outcome:**
+- Demo mode now generates 10x log volume by default (`WATCHDOG_DEMO_GENERATOR_RATE_SCALE`), with a test. 104 tests pass, lint is clean.
+- Old `data/watchdog.db` deleted with its `-wal` and `-shm` files, after checking that every table was empty.
+- Measured side effect: with the default 2 h backfill, a demo start takes about 2 minutes to catch up.
+- Prompt 7: text wireframes and plan posted, as the prompt asks. No dashboard code written yet; waiting for the architect's go.
+
+---
+
+## 11. 2026-12-16 15:52 (Elapsed 7:09)
+
+**Prompt:**
+
+```
+go, start with the layout and overview page
+```
+
+("go" accepts both questions from the previous turn: store the baseline and trigger level with each scored window, and cut the demo history from 2 hours to 30 minutes.)
+
+**Plan prompt referenced:** plan.md Prompt 7 (reproduced in entry 10).
+
+**Outcome:** _in progress (entry 11)_
+

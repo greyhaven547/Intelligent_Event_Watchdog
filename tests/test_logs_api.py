@@ -110,9 +110,15 @@ def test_inject_incident_requires_live_generator(client: TestClient) -> None:
     assert resp.status_code == 409
 
 
+def test_demo_mode_generates_enough_traffic_for_short_windows(settings: Settings) -> None:
+    assert settings.effective_generator_rate_scale == 1.0
+    demo = settings.model_copy(update={"demo_mode": True})
+    assert demo.effective_generator_rate_scale == 10.0
+
+
 def test_live_generator_streams_and_accepts_incidents(settings: Settings) -> None:
     live_settings = settings.model_copy(
-        update={"live_generator": True, "backfill_hours": 0.05, "demo_mode": True}
+        update={"live_generator": True, "demo_backfill_hours": 0.05, "demo_mode": True}
     )
     with TestClient(create_app(live_settings)) as c:
         deadline = time.monotonic() + 15

@@ -25,7 +25,9 @@ class LiveGenerator:
     def __init__(self, factory: sessionmaker[Session], settings: Settings) -> None:
         self.factory = factory
         self.settings = settings
-        self.gen = LogGenerator(settings.generator_seed, rate_scale=settings.generator_rate_scale)
+        self.gen = LogGenerator(
+            settings.generator_seed, rate_scale=settings.effective_generator_rate_scale
+        )
         self._task: asyncio.Task[None] | None = None
         self._last: datetime | None = None
 
@@ -45,7 +47,7 @@ class LiveGenerator:
 
     def backfill(self, now: datetime) -> int:
         """Preload clean history so detectors have a baseline at demo start."""
-        hours = self.settings.backfill_hours
+        hours = self.settings.effective_backfill_hours
         if hours <= 0:
             return 0
         start = now - timedelta(hours=hours)

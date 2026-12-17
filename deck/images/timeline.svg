@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136 396" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<path d="M220 30V392" stroke="#d5d9e0" stroke-width="2"/>
+<text x="220" y="20" font-size="18" fill="#4b5563" text-anchor="middle" font-weight="400">0 h</text>
+<path d="M553.75 30V392" stroke="#d5d9e0" stroke-width="2"/>
+<text x="553.75" y="20" font-size="18" fill="#4b5563" text-anchor="middle" font-weight="400">6 h goal</text>
+<path d="M1110 30V392" stroke="#d5d9e0" stroke-width="2"/>
+<text x="1110" y="20" font-size="18" fill="#4b5563" text-anchor="end" font-weight="400">16 h limit</text>
+<rect x="347.938" y="30" width="109.396" height="362" fill="#eef0f3"/>
+<rect x="626.99" y="30" width="49.1354" height="362" fill="#eef0f3"/>
+<text x="402.635" y="282" font-size="18" fill="#4b5563" text-anchor="middle" font-weight="400">waiting</text>
+<text x="0" y="56" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Design</text>
+<rect x="227.417" y="38" width="38.0104" height="24" rx="3" fill="#1d4ed8"/>
+<text x="275.427" y="56" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">41 min</text>
+<text x="0" y="92" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Scaffold</text>
+<rect x="265.427" y="74" width="13.9062" height="24" rx="3" fill="#1d4ed8"/>
+<text x="289.333" y="92" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">15 min</text>
+<text x="0" y="128" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Logs and API</text>
+<rect x="279.333" y="110" width="47.2813" height="24" rx="3" fill="#1d4ed8"/>
+<text x="336.615" y="128" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">51 min</text>
+<text x="0" y="164" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Detection</text>
+<rect x="326.615" y="146" width="21.3229" height="24" rx="3" fill="#1d4ed8"/>
+<text x="357.938" y="164" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">23 min</text>
+<text x="0" y="200" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Alerts, webhook</text>
+<rect x="460.115" y="182" width="39.8646" height="24" rx="3" fill="#1d4ed8"/>
+<text x="509.979" y="200" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">43 min</text>
+<text x="0" y="236" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Dashboard</text>
+<rect x="499.979" y="218" width="44.5" height="24" rx="3" fill="#1d4ed8"/>
+<text x="554.479" y="236" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">48 min</text>
+<text x="0" y="272" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Evaluation</text>
+<rect x="544.479" y="254" width="56.5521" height="24" rx="3" fill="#1d4ed8"/>
+<text x="611.031" y="272" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">61 min</text>
+<text x="0" y="308" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Demo, README</text>
+<rect x="601.031" y="290" width="12.9792" height="24" rx="3" fill="#1d4ed8"/>
+<text x="624.01" y="308" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">14 min</text>
+<text x="0" y="344" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Deck</text>
+<rect x="614.01" y="326" width="12.9792" height="24" rx="3" fill="#1d4ed8"/>
+<text x="636.99" y="344" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">14 min</text>
+<text x="0" y="380" font-size="20" fill="#15181d" text-anchor="start" font-weight="400">Polish, audit</text>
+<rect x="676.125" y="362" width="36.1562" height="24" rx="3" fill="#1d4ed8"/>
+<text x="722.281" y="380" font-size="18" fill="#4b5563" text-anchor="start" font-weight="400">39 min</text>
+</svg>

@@ -238,12 +238,16 @@ def write_files(results: dict[str, Any], out_dir: Path) -> list[Path]:
     return [report, data]
 
 
-def save_run(factory: sessionmaker[Session], results: dict[str, Any]) -> int:
+def save_run(
+    factory: sessionmaker[Session], results: dict[str, Any], source: str | None = None
+) -> int:
+    """Store a run. `source` names the results file when it was loaded instead of just run."""
     main = results["main"]
     config = {
         "settings": results["settings"],
         **{k: main[k] for k in ("hours", "lines", "windows", "events")},
         "checks": results["checks"],
+        "source": source,
     }
     with factory() as session:
         run = EvalRun(

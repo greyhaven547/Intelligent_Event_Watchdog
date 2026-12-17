@@ -23,7 +23,7 @@
   <p class="mt-2 text-muted">Run <code class="text-ink">uv run watchdog eval</code>. It replays simulated days with known incidents and compares this detector with a fixed error-rate threshold.</p>
 </section>
 {% else %}
-<p class="mt-1 text-muted">Simulated logs, so these numbers do not predict results on real traffic. Run #{{ run.id }}, <time datetime="{{ run.created_at.isoformat() }}">{{ run.created_at.strftime("%Y-%m-%d %H:%M") }} UTC</time>.</p>
+<p class="mt-1 text-muted">Simulated logs, so these numbers do not predict results on real traffic. {% if run.config.source %}Loaded from {{ run.config.source }}.{% else %}Run #{{ run.id }}, <time datetime="{{ run.created_at.isoformat() }}">{{ run.created_at.strftime("%Y-%m-%d %H:%M") }} UTC</time>.{% endif %}</p>
 
 {% if check_rows %}
 <h2 class="mt-8 text-base font-semibold">Check runs: seeds {{ check_seeds|join(", ") }}</h2>

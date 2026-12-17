@@ -1,12 +1,14 @@
-"""`watchdog` command line: `uv run watchdog dev | demo | eval`."""
+"""`watchdog` command line: `uv run watchdog dev | demo | eval | deck`."""
 
 import argparse
 import sys
 
 from event_watchdog import __version__
 
+MARP = "@marp-team/marp-cli@4.5.1"  # pinned so the slides always render the same
 
-def _cmd_dev(args: argparse.Namespace) -> int:
+
+def _serve(host: str | None, port: int | None, reload: bool = False) -> int:
     import os
 
     import uvicorn
@@ -14,8 +16,8 @@ def _cmd_dev(args: argparse.Namespace) -> int:
     from event_watchdog.core.config import DEFAULT_WEBHOOK_URL, get_settings
 
     settings = get_settings()
-    host = args.host or settings.host
-    port = args.port or settings.port
+    host = host or settings.host
+    port = port or settings.port
     if settings.webhook_url == DEFAULT_WEBHOOK_URL:  # the built-in sink runs on our own port
         sink_host = "127.0.0.1" if host == "0.0.0.0" else host
         os.environ["WATCHDOG_WEBHOOK_URL"] = f"http://{sink_host}:{port}/api/v1/sim/webhook-sink"
@@ -26,10 +28,14 @@ def _cmd_dev(args: argparse.Namespace) -> int:
         factory=True,
         host=host,
         port=port,
-        reload=args.reload,
+        reload=reload,
         log_config=None,  # our JSON logging is configured by the app
     )
     return 0
+
+
+def _cmd_dev(args: argparse.Namespace) -> int:
+    return _serve(args.host, args.port, args.reload)
 
 
 def _cmd_generate(args: argparse.Namespace) -> int:
@@ -54,9 +60,33 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_demo(_: argparse.Namespace) -> int:
-    print("demo: not implemented yet (arrives with the generator and dashboard prompts)")
-    return 2
+def _cmd_demo(args: argparse.Namespace) -> int:
+    import os
+
+    from event_watchdog.core.config import get_settings
+    from event_watchdog.demo import DEMO_DB, demo_env, port_free, reset_database
+
+    settings = get_settings()
+    host, port = args.host or settings.host, args.port or settings.port
+    if not port_free(host, port):  # checked first: a running demo still uses the database
+        print(f"port {port} is already in use; try: uv run watchdog demo --port {port + 1}")
+        return 1
+    os.environ.update(demo_env(DEMO_DB))
+    if "log_level" not in settings.model_fields_set:
+        os.environ["WATCHDOG_LOG_LEVEL"] = "WARNING"  # keep the URL below in view
+    get_settings.cache_clear()
+    settings = get_settings()
+    reset_database(DEMO_DB)
+    print(
+        f"Dashboard:  http://{host}:{port}\n"
+        f"Controls:   http://{host}:{port}/controls  (inject an incident)\n"
+        f"Loading {settings.effective_backfill_hours * 60:g} minutes of simulated history, then "
+        f"live logs in {settings.effective_window_seconds} s windows.\n"
+        "Wait about a minute before injecting an incident: the detector scores the history first.\n"
+        "Stop with Ctrl+C.",
+        flush=True,
+    )
+    return _serve(host, port)
 
 
 def _cmd_eval(args: argparse.Namespace) -> int:
@@ -85,6 +115,29 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_deck(args: argparse.Namespace) -> int:
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    source = Path(args.source)
+    if not source.is_file():
+        print(f"{source} not found; run this from the project folder")
+        return 1
+    npx = shutil.which("npx")  # full path, because on Windows it is npx.cmd
+    if npx is None:
+        print("npx not found; install Node.js 18 or newer to export the deck")
+        return 1
+    target = source.with_suffix(".pdf")
+    # --no-stdin: Marp otherwise waits for input when it is not started from a terminal.
+    # --allow-local-files: needed for the images next to the deck.
+    command = [npx, "--yes", MARP, "--no-stdin", "--pdf", "--allow-local-files"]
+    code = subprocess.run([*command, str(source), "-o", str(target)]).returncode
+    if code == 0:
+        print(f"wrote {target}")
+    return code
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="watchdog", description="Event Watchdog")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -106,7 +159,13 @@ def build_parser() -> argparse.ArgumentParser:
     gen.set_defaults(func=_cmd_generate)
 
     demo = sub.add_parser("demo", help="preload history, start the app and a live log stream")
+    demo.add_argument("--host", default=None)
+    demo.add_argument("--port", type=int, default=None)
     demo.set_defaults(func=_cmd_demo)
+
+    deck = sub.add_parser("deck", help="export the slides to PDF (needs Node.js and a browser)")
+    deck.add_argument("source", nargs="?", default="deck/watchdog-deck.md")
+    deck.set_defaults(func=_cmd_deck)
 
     ev = sub.add_parser("eval", help="run the reproducible evaluation")
     ev.add_argument("--seed", type=int, default=42)

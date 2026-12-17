@@ -34,6 +34,9 @@ env/
 *.pdf
 !deck/*.pdf
 
+# Personal assessment transcript (not for a public repo)
+assessment-transcript-*.txt
+
 # Editors and OS
 .vscode/
 .idea/

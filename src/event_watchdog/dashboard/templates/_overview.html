@@ -42,6 +42,6 @@
   {% endfor %}
 </div>
 {% else %}
-<p class="mt-3 rounded-lg border border-dashed border-line p-6 text-muted">No logs yet. Send some to <code class="text-ink">POST /api/v1/logs</code>, or start with <code class="text-ink">WATCHDOG_DEMO_MODE=true</code> and <code class="text-ink">WATCHDOG_LIVE_GENERATOR=true</code> for simulated traffic.</p>
+<p class="mt-3 rounded-lg border border-dashed border-line p-6 text-muted">No logs yet. Send some to <code class="text-ink">POST /api/v1/logs</code>, or run <code class="text-ink">uv run watchdog demo</code> for simulated traffic.</p>
 {% endif %}
 

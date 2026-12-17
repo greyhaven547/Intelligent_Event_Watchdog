@@ -414,3 +414,142 @@ Build the evaluation harness, run with `uv run watchdog eval`. Plan first.
 - Also measured 1, 3 and 4 consecutive windows (table in ADR 0003). N = 3 gave 94.1% precision with 40 of 40 caught, but 253 s average delay. **No detection setting was changed**; that is the architect's decision.
 - 123 tests pass, lint is clean, including a test that the same seed gives the same numbers in two separate processes.
 
+---
+
+## 16. 2026-12-17 09:56 (working time 8:34)
+
+**Prompt:**
+
+```
+record and maintain everything important before context window runs out and auto compact loses context then compact
+```
+
+**Outcome:** Saved the project status, open questions, working preferences and demo instructions to the agent's memory files, outside the repo. No code changed. The agent cannot run the compaction itself; the architect runs `/compact`.
+
+
+---
+
+## 17. 2026-12-17 10:13 (working time 8:51)
+
+**Prompt:**
+
+```
+change to 2 windows needed for an alert and do prompt 10
+```
+
+**Plan prompt referenced:** plan.md Prompt 10 (README and demo), copied by the agent:
+
+```
+Write the README for a reviewer who has 5 minutes:
+1. One-line pitch and the problem
+2. A screenshots section (placeholder, I'll add images)
+3. Headline results from docs/eval-report.md (real numbers only, or omit if the harness isn't built yet)
+4. Quickstart: `uv sync`, `uv run watchdog demo`, `uv run watchdog eval`, with expected output
+5. Architecture with the Mermaid diagram and links to the ADRs
+6. How detection and alerting work, in plain English
+7. API overview with a link to /docs
+8. Trade-offs and non-goals
+9. How this was built: working agreement, ADR-first, tests as the contract, link to prompts.md
+10. Future work
+
+Make sure `uv run watchdog demo` preloads history, starts the app with 5 second windows, starts the live generator, and prints the dashboard URL.
+```
+
+**Outcome:** README written and `uv run watchdog demo` built.
+- **Windows needed for an alert:** 2 was already the setting for normal 60 s windows, so nothing changed. Demo mode (5 s windows) still uses 3; the agent asked whether to lower that too.
+- The demo rebuilds its own database (`data/demo.db`) at every start, loads the committed evaluation results, refuses a port that is in use, and prints the dashboard URL.
+- The first startup message was wrong: it implied detection was ready when the page went live. An incident injected that early took 63 s to alert. The message now says to wait about a minute. After the history was scored (49 s), the alert opened in 14 s, and its webhook failed once, then succeeded.
+- 127 tests pass (4 new), lint is clean. `uv sync` and the demo also worked in a clean copy of the repo. `watchdog eval` was not rerun; the README numbers come from the saved results.
+- Screenshots are left as a placeholder for the architect.
+
+---
+
+## 18. 2026-12-17 10:27 (working time 9:05)
+
+**Prompt:**
+
+```
+keep 3 for the demo and start prompt 11
+```
+
+**Plan prompt referenced:** plan.md Prompt 11 (presentation deck), copied by the agent:
+
+```
+Create deck/watchdog-deck.md in Marp markdown plus a `uv run watchdog deck` command that exports it to PDF with `npx @marp-team/marp-cli`. 10 to 12 slides: problem, insight, what Watchdog does, architecture, detection and alerting in plain English, demo walkthrough, results (real numbers from docs/eval-report.md, or an honest "evaluation pending" if not built), where AI is used and deliberately not used, how it was built with AI (working agreement, ADRs, tests, examples of where I corrected the agent, pulled from prompts.md), the elapsed time for the build, trade-offs and next steps. Clean minimal style. No invented figures.
+```
+
+**Outcome:** Deck written: 12 slides in `deck/watchdog-deck.md`, exported to `deck/watchdog-deck.pdf` with the new `uv run watchdog deck` command (Marp CLI pinned to 4.5.1, run through npx).
+- Demo mode stays at 3 bad windows, normal mode at 2. No detection setting changed.
+- Figures come from the evaluation report, ADR 0003, this log and timed demo runs. Two more demo runs opened the alert after 20 s, so the README now says 14 to 20 s instead of 14 s.
+- The architect's corrections on slide 10 come from entries 4, 9 and 13.
+- Slide 11 shows working time from this log, with the 4 h 24 min between entries 7 and 8 counted in full.
+- Every slide was checked as an image; fixed shifting titles, unreadable screenshots and one overflowing slide. 129 tests pass (2 new), lint is clean.
+
+---
+
+## 19. 2026-12-17 11:34 (working time 10:13)
+
+**Prompt:**
+
+```
+yes add the screenshots to the README, improve readme, improve the deck then start prompt 12.
+assessment transript also added.
+```
+
+**Plan prompt referenced:** plan.md Prompt 12 (final audit and submission files), copied by the agent:
+
+```
+Audit the repo against these requirements and report pass or fail with evidence for each:
+- Python, API-first, free database, dashboard
+- Parses logs, detects error spikes with ML plus statistics, triggers a simulated webhook, visualizes health trends
+- prompts.md exists and has an entry for every prompt I sent, in order, verbatim
+- Deck present
+- README works from a clean clone: clone into a temp folder, follow only the README quickstart, and tell me exactly where it breaks if it does
+- CI green, lint clean, tests pass
+- No secrets in the files or in git history
+- Docs match real behavior
+
+Then create submission/teardown.md with this confirmation: no cloud resources were created, nothing needs decommissioning, no cloud accounts were opened, and any API keys used were revoked (list them or say none). Also create submission/tag-summary.md with the Tag text I'm about to paste.
+```
+
+**Outcome:** README and deck improved, audit started; finished in entry 20.
+- README: four screenshots, a contents line, a table showing where each brief requirement is met, and the missing `git clone` step.
+- Deck: new alert-volume chart, real error-rate chart and build timeline; still 12 slides.
+- `submission/teardown.md` created. `submission/tag-summary.md` was **not** created: the transcript holds the interview but no Tag result, and the agent does not invent one.
+- The transcript is personal, so it was added to `.gitignore`.
+
+---
+
+## 20. 2026-12-17 11:51 (working time 10:29)
+
+**Prompt:**
+
+```
+continue
+```
+
+(The session ended in the middle of entry 19.)
+
+**Plan prompt referenced:** plan.md Prompt 12 (reproduced in entry 19).
+
+**Outcome:** Final audit done.
+- Pass: Python, API-first, free database and dashboard; log parsing, detection, webhook and health trends; deck; README from a clean clone (demo, evaluation with identical numbers, lint, tests, deck export); no secrets in files or history; docs checked against endpoints, settings and links.
+- Fail: the GitHub repo is not publicly reachable (404), so the CI result cannot be confirmed either.
+- Fail: this log is incomplete. The prompt sent 2026-12-16 at 11:33 (GitHub sign-in, contains the architect's email) is missing, and the entry at 15:18 is garbled. The other prompts match the session record, except that entry 9 joins two messages.
+- Open: the Tag summary.
+
+---
+
+## 21. 2026-12-17 12:12 (working time 8:51)
+
+**Prompt:**
+
+```
+subtract waiting time add 2 hr break in that long elpsed time yesterdya
+```
+
+**Decision:** the architect took a 2-hour break between entries 7 and 8 (2026-12-16), so working time is now 2 hours lower. Entries 8 to 20 still show the times reported when they were written.
+
+**Plan prompt referenced:** none.
+
+**Outcome:** 2 hours subtracted from the working time. Deck slide 11, its timeline and the PDF updated: about 9 of the 16 hours. The rest of that gap and this morning's 53 idle minutes are still counted. No code changed.

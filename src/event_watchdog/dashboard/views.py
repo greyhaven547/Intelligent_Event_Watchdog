@@ -1,7 +1,14 @@
-"""Formatting helpers for the templates: percentages, ages and sparkline geometry."""
+"""Display helpers: percentages, ages, sparkline geometry and trend chart points."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from itertools import groupby
+from typing import Any
+
+from event_watchdog.models import Anomaly, WindowStat
+
+MAX_CHART_POINTS = 360
 
 SPARK_WIDTH = 240
 SPARK_HEIGHT = 40
@@ -22,6 +29,20 @@ def ago(when: datetime, now: datetime | None = None) -> str:
     if seconds < 86400:
         return f"{seconds // 3600}h ago"
     return f"{seconds // 86400}d ago"
+
+
+def duration(start: datetime, end: datetime | None) -> str:
+    seconds = max(0, int(((end or datetime.now(UTC)) - start).total_seconds()))
+    minutes, secs = divmod(seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    if hours:
+        return f"{hours}h {minutes}m"
+    return f"{minutes}m {secs}s" if minutes else f"{secs}s"
+
+
+def is_stale(window_end: datetime, window_seconds: int, now: datetime) -> bool:
+    """No completed window for three windows (at least a minute): the data is not live."""
+    return (now - window_end).total_seconds() > max(60, 3 * window_seconds)
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,3 +75,66 @@ def sparkline(trend: list[float], baseline: float) -> Sparkline:
         last_y=coords[-1][1],
         hits=hits,
     )
+
+
+METHODS = {
+    "stats": "Statistics",
+    "iforest": "Machine learning (Isolation Forest)",
+    "both": "Statistics and machine learning (Isolation Forest)",
+}
+
+_FEATURES = {
+    "errors": ("Errors per window", "{:,.0f}"),
+    "log_total": ("Log lines per window", "{:,.0f}"),
+    "p95_latency_ms": ("95th percentile latency", "{:,.0f} ms"),
+    "novel_errors": ("Errors of a new type", "{:,.0f}"),
+}
+
+
+def feature_rows(features: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """(label, value, normal) rows: the error rate first, then what the Isolation Forest named."""
+    rows = []
+    if "error_ratio" in features:
+        rows.append(
+            ("Error rate", pct(features["error_ratio"]), pct(features.get("baseline_error_ratio")))
+        )
+    for top in features.get("top_features", []):
+        if top["feature"] in _FEATURES:
+            label, fmt = _FEATURES[top["feature"]]
+            rows.append((label, fmt.format(top["value"]), fmt.format(top["baseline"])))
+    return rows
+
+
+def bucket_seconds(range_seconds: int, window_seconds: int) -> int:
+    """Width of one chart point: whole windows, and at most MAX_CHART_POINTS per chart."""
+    windows = -(-range_seconds // (window_seconds * MAX_CHART_POINTS))  # round up
+    return max(1, windows) * window_seconds
+
+
+def chart_points(
+    windows: Iterable[WindowStat], anomalies: list[Anomaly], bucket: int
+) -> list[dict[str, object]]:
+    """Merge windows (oldest first) into chart points. Counts are summed, so ratios stay exact."""
+
+    def mean(values: list[float | None]) -> float | None:
+        known = [v for v in values if v is not None]
+        return round(sum(known) / len(known), 4) if known else None
+
+    points: list[dict[str, object]] = []
+    for key, group in groupby(windows, lambda w: int(w.window_start.timestamp()) // bucket):
+        rows = list(group)
+        total, errors = sum(w.total for w in rows), sum(w.errors for w in rows)
+        points.append(
+            {
+                "t": key * bucket * 1000,  # milliseconds, as JavaScript expects
+                "total": total,
+                "errors": errors,
+                "ratio": round(errors / total, 4) if total else None,
+                "baseline": mean([w.baseline_error_ratio for w in rows]),
+                "trigger": mean([w.trigger_error_ratio for w in rows]),
+                "anomaly": any(
+                    a.window_start <= w.window_start < a.window_end for a in anomalies for w in rows
+                ),
+            }
+        )
+    return points

@@ -2,6 +2,7 @@
 {% macro badge(label) %}
 {%- set styles = {
   "healthy": ("●", "text-good", "border-good/40"),
+  "no recent logs": ("○", "text-warn", "border-warn/40"),
   "degraded": ("◆", "text-warn", "border-warn/40"),
   "warning": ("◆", "text-warn", "border-warn/40"),
   "high": ("▲", "text-serious", "border-serious/50"),

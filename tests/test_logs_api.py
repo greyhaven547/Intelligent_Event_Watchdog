@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from event_watchdog.api.app import create_app
 from event_watchdog.core.config import Settings
+from event_watchdog.generator.live import next_start
 
 NOW = datetime.now(UTC).replace(microsecond=0)
 
@@ -114,6 +115,17 @@ def test_demo_mode_generates_enough_traffic_for_short_windows(settings: Settings
     assert settings.effective_generator_rate_scale == 1.0
     demo = settings.model_copy(update={"demo_mode": True})
     assert demo.effective_generator_rate_scale == 10.0
+
+
+def test_live_stream_skips_a_long_pause_but_not_a_slow_tick() -> None:
+    last = datetime(2026, 1, 5, tzinfo=UTC)
+    slow = last + timedelta(seconds=20)
+    assert next_start(last, last, slow) == last
+    after_sleep = last + timedelta(hours=11)
+    assert next_start(last, last, after_sleep) == after_sleep - timedelta(seconds=1)
+    # A long backfill is not a pause: the time it took is still generated.
+    ready = last + timedelta(seconds=90)
+    assert next_start(last, ready, ready + timedelta(seconds=1)) == last
 
 
 def test_live_generator_streams_and_accepts_incidents(settings: Settings) -> None:

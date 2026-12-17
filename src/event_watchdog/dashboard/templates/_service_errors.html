@@ -1,0 +1,26 @@
+{% if errors %}
+<div class="mt-3 overflow-x-auto rounded-lg border border-line bg-panel">
+  <table class="w-full text-left">
+    <thead class="border-b border-line text-xs text-muted">
+      <tr>
+        {% for heading in ["Time", "Level", "Message", "Latency", "Request"] %}
+        <th scope="col" class="px-4 py-2 font-medium">{{ heading }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {% for e in errors %}
+      <tr>
+        <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted"><time data-local datetime="{{ e.ts.isoformat() }}" title="{{ e.ts.strftime('%Y-%m-%d %H:%M:%S') }} UTC">{{ e.ts.strftime("%H:%M:%S") }}</time></td>
+        <td class="px-4 py-2 text-muted">{{ e.level }}</td>
+        <td class="px-4 py-2 font-mono text-xs break-words">{{ e.message }}</td>
+        <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted">{{ "{:,.0f} ms".format(e.latency_ms) if e.latency_ms is not none else "n/a" }}</td>
+        <td class="whitespace-nowrap px-4 py-2 font-mono text-xs text-muted">{{ e.request_id or "n/a" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mt-3 rounded-lg border border-dashed border-line p-6 text-muted">No error lines stored for this service.</p>
+{% endif %}

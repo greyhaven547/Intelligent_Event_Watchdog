@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">Evaluation</h1>
+<section class="mt-4 max-w-2xl rounded-lg border border-dashed border-line p-6">
+  <h2 class="text-base font-semibold">No results yet</h2>
+  <p class="mt-2 text-muted">The evaluation is not built yet. It will replay 24 simulated hours with known incidents and compare this detector with a simple fixed error-rate threshold.</p>
+  <p class="mt-2 text-muted">It will report alert precision, incidents caught, detection delay, alert volume, and false alerts from harmless noise.</p>
+</section>
+{% endblock %}

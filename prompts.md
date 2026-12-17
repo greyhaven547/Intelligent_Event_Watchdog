@@ -324,5 +324,62 @@ go, start with the layout and overview page
 
 **Plan prompt referenced:** plan.md Prompt 7 (reproduced in entry 10).
 
-**Outcome:** _in progress (entry 11)_
+**Outcome:** Built the shared dark layout and the Overview page (four tiles, service health cards with sparklines, recent alerts), polling every 5 seconds. Waiting for the architect's browser check before the next page.
+- Each scored window now stores its baseline and trigger level.
+- Demo history is 30 minutes (`WATCHDOG_DEMO_BACKFILL_HOURS`). A demo start caught up in 47 s, down from about 2 minutes.
+- Fixed while building: `/api/v1/services` read the window still filling up, so "degraded" could not show live. It now uses completed windows and the detector's own baseline.
+- 109 tests pass, lint is clean. Checked in headless Chrome at 1360 px and 600 px wide with an injected payments incident.
+
+---
+
+## 12. 2026-12-17 08:38 (Elapsed 23:56 on the clock; the previous response ended at 7:17)
+
+**Prompt:**
+
+```
+go, build the service detail page next
+```
+
+**Plan prompt referenced:** plan.md Prompt 7, page 2 (reproduced in entry 10).
+
+**Outcome:** Built the service detail page (`/services/{name}`), linked from the Overview cards: status line, open alert explanation, error-rate chart with the normal range and anomaly markers, 15 min / 1 hour / 6 hours ranges, and recent errors. It updates every 5 seconds. Waiting for the architect's browser check.
+- 111 tests pass, lint is clean. Checked in headless Chrome with an injected payments incident.
+- Found, not fixed: after the laptop slept overnight, the live generator replayed every missed hour, so the dashboard showed old data as "healthy".
+
+---
+
+## 13. 2026-12-17 08:44 (Elapsed 24:02 on the clock, about 7:23 without the overnight gap)
+
+**Prompt:**
+
+```
+go, fix the sleep problem then build the alerts pages
+```
+
+**Plan prompt referenced:** plan.md Prompt 7, page 3 (reproduced in entry 10).
+
+**Outcome:** Both parts done. Waiting for the architect's browser check.
+- Sleep fix: the live generator skips any pause longer than a minute instead of replaying it. The Overview warns when no service has recent data, and a service without recent logs shows "No recent logs" and no longer counts as healthy.
+- Alerts pages: a list with All / Open / Resolved filters, and a detail page with the explanation, anomaly score and features, webhook delivery timeline and example error lines. Linked from the Overview and service pages.
+- 114 tests pass, lint is clean. Checked in headless Chrome with an injected payments incident and a failed first webhook attempt. The skip itself is covered by a unit test, not by a real laptop sleep.
+
+---
+
+## 14. 2026-12-17 (working time about 7:28 at the start)
+
+**Prompt:**
+
+```
+go, build the controls page then the evaluation placeholder, and we count working time
+```
+
+**Decision:** elapsed time is now reported as working time: the clock time since `.timer_start`, minus the overnight break of 16:39 (between entries 11 and 12).
+
+**Plan prompt referenced:** plan.md Prompt 7, pages 4 and 5 (reproduced in entry 10).
+
+**Outcome:** Both pages built, which completes the Prompt 7 pages. Waiting for the architect's browser check.
+- Controls (`/controls`, demo mode only): inject one of five incidents or two kinds of harmless noise, set how the webhook receiver answers, and see the webhooks it received. Changes need HTMX's own request header, so another website open in the browser cannot trigger them.
+- Evaluation (`/evaluation`): a placeholder card with no numbers.
+- A test found that an empty duration returned a raw 422 error; it now shows a readable message.
+- 117 tests pass, lint is clean. Clicked through in headless Chrome: the injected payments incident opened an alert, and its webhook failed once, then succeeded.
 

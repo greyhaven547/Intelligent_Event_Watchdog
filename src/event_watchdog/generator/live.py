@@ -19,6 +19,17 @@ from event_watchdog.ingest.service import ingest_lines
 log = logging.getLogger("event_watchdog.generator.live")
 
 BATCH = 5000
+MAX_GAP = timedelta(seconds=60)
+
+
+def next_start(last: datetime, previous_tick: datetime, now: datetime) -> datetime:
+    """Where the next batch starts. After a long pause (laptop sleep) the missed time is skipped,
+    otherwise hours of logs would have to be generated before the stream is live again."""
+    if now - previous_tick <= MAX_GAP:
+        return last
+    gap = round((now - previous_tick).total_seconds())
+    log.warning("live stream paused; skipping the gap", extra={"gap_seconds": gap})
+    return now - timedelta(seconds=1)
 
 
 class LiveGenerator:
@@ -60,11 +71,13 @@ class LiveGenerator:
         now = datetime.now(UTC)
         await asyncio.to_thread(self.backfill, now)
         self._last = now
+        previous_tick = datetime.now(UTC)  # the backfill itself may take a while; not a gap
         while True:
             await asyncio.sleep(1.0)
             now = datetime.now(UTC)
-            lines = list(self.gen.generate(self._last, now, tick_seconds=1.0))
-            self._last = now
+            start = next_start(self._last, previous_tick, now)
+            lines = list(self.gen.generate(start, now, tick_seconds=1.0))
+            self._last = previous_tick = now
             try:
                 await asyncio.to_thread(self._ingest, lines)
             except Exception:

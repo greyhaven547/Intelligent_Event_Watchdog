@@ -3,4 +3,9 @@
 {% block content %}
 <h1 class="sr-only">Overview</h1>
 <div id="overview" hx-get="/ui/overview" hx-trigger="every 5s">{% include "_overview.html" %}</div>
+<div class="mt-8 flex items-baseline justify-between">
+  <h2 class="text-base font-semibold">Recent alerts</h2>
+  <a href="/alerts" class="text-muted hover:text-ink">View all →</a>
+</div>
+<div id="recent-alerts" hx-get="/ui/alerts?limit={{ alerts_limit }}" hx-trigger="every 5s">{% include "_alerts_table.html" %}</div>
 {% endblock %}

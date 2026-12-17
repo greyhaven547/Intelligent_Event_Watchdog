@@ -1,0 +1,11 @@
+{% from "_macros.html" import badge %}
+<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+  {{ badge("no recent logs" if stale and s.status != "critical" else s.status) }}
+  <span><span class="text-muted">Error rate</span> <strong>{{ s.error_ratio|pct }}</strong></span>
+  <span><span class="text-muted">Normal</span> <strong>{{ s.baseline_error_ratio|pct }}</strong></span>
+  <span><span class="text-muted">Log lines in last window</span> <strong>{{ "{:,}".format(s.requests_last_window) }}</strong></span>
+  <span class="text-muted">Last window ended {{ window_end|ago }}</span>
+</div>
+{% if alert %}
+<p class="mt-3 rounded-lg border border-bad bg-bad/10 px-4 py-3"><a id="open-alert" href="/alerts/{{ alert.id }}" class="font-semibold underline">Open alert #{{ alert.id }}, {{ alert.severity }}</a>: {{ alert.explanation or alert.reason }}</p>
+{% endif %}

@@ -1,4 +1,7 @@
 {% from "_macros.html" import badge, tile %}
+{% if services and stale|length == services|length %}
+<p role="status" class="mb-4 rounded-lg border border-warn/60 bg-warn/10 px-4 py-3"><strong>This data is not live.</strong> The newest window ended {{ newest|ago }}. Log history may still be loading, or logs have stopped arriving.</p>
+{% endif %}
 <section aria-label="Key numbers" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
   {{ tile("Services healthy", healthy ~ " / " ~ services|length if services else "n/a", "no open alert, last window normal") }}
   {{ tile("Open alerts", open_alerts, "one per service at most") }}
@@ -16,8 +19,8 @@
   {% set spark = sparkline(s.trend, s.baseline_error_ratio) %}
   <article class="rounded-lg border bg-panel p-4 {{ 'border-bad' if s.status == 'critical' else 'border-warn/60' if s.status == 'degraded' else 'border-line' }}">
     <div class="flex items-center justify-between">
-      <h3 class="font-semibold">{{ s.service }}</h3>
-      {{ badge(s.status) }}
+      <h3 class="font-semibold"><a id="link-{{ s.service }}" href="/services/{{ s.service|urlencode }}" class="hover:underline">{{ s.service }} <span class="text-muted" aria-hidden="true">›</span></a></h3>
+      {{ badge("no recent logs" if s.service in stale and s.status != "critical" else s.status) }}
     </div>
     <div class="mt-3 flex items-baseline gap-2">
       <span class="text-2xl font-semibold">{{ s.error_ratio|pct }}</span>
@@ -28,7 +31,7 @@
       <line x1="0" x2="240" y1="{{ spark.baseline_y }}" y2="{{ spark.baseline_y }}" class="stroke-muted/60" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
       <polyline points="{{ spark.points }}" fill="none" class="stroke-series" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       {% for x, width, tip in spark.hits %}
-      <rect x="{{ x }}" y="0" width="{{ width }}" height="40" class="fill-transparent hover:fill-ink/10"><title>{{ tip }}</title></rect>
+      <rect x="{{ x }}" y="0" width="{{ width }}" height="40" fill="transparent" class="fill-transparent hover:fill-ink/10"><title>{{ tip }}</title></rect>
       {% endfor %}
     </svg>
     <div class="mt-2 flex justify-between text-xs text-muted">
@@ -42,31 +45,3 @@
 <p class="mt-3 rounded-lg border border-dashed border-line p-6 text-muted">No logs yet. Send some to <code class="text-ink">POST /api/v1/logs</code>, or start with <code class="text-ink">WATCHDOG_DEMO_MODE=true</code> and <code class="text-ink">WATCHDOG_LIVE_GENERATOR=true</code> for simulated traffic.</p>
 {% endif %}
 
-<h2 class="mt-8 text-base font-semibold">Recent alerts</h2>
-{% if alerts %}
-<div class="mt-3 overflow-x-auto rounded-lg border border-line bg-panel">
-  <table class="w-full text-left">
-    <thead class="border-b border-line text-xs text-muted">
-      <tr>
-        {% for heading in ["Severity", "Service", "Reason", "Status", "Webhook", "Opened"] %}
-        <th scope="col" class="px-4 py-2 font-medium">{{ heading }}</th>
-        {% endfor %}
-      </tr>
-    </thead>
-    <tbody class="divide-y divide-line">
-      {% for a in alerts %}
-      <tr>
-        <td class="px-4 py-2.5">{{ badge(a.severity) }}</td>
-        <td class="px-4 py-2.5 font-medium">{{ a.service }}</td>
-        <td class="px-4 py-2.5">{{ a.reason }}</td>
-        <td class="px-4 py-2.5 {{ 'font-semibold' if a.status == 'open' else 'text-muted' }}">{{ a.status|capitalize }}</td>
-        <td class="px-4 py-2.5 {{ 'font-semibold' if a.delivery_status == 'failed' else 'text-muted' }}">{{ a.delivery_status|capitalize }}</td>
-        <td class="whitespace-nowrap px-4 py-2.5 text-muted"><time datetime="{{ a.opened_at.isoformat() }}" title="{{ a.opened_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC">{{ a.opened_at|ago }}</time></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-{% else %}
-<p class="mt-3 rounded-lg border border-dashed border-line p-6 text-muted">No alerts yet.</p>
-{% endif %}

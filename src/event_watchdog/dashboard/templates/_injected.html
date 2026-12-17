@@ -1,0 +1,6 @@
+{% if error %}
+<p class="rounded border border-bad bg-bad/10 px-3 py-2">{{ error }}</p>
+{% else %}
+<p class="rounded border border-line px-3 py-2">Started <strong>{{ incident.type|replace("_", " ") }}</strong>, ends at <time data-local datetime="{{ incident.end.isoformat() }}">{{ incident.end.strftime("%H:%M:%S") }} UTC</time>. Watch
+  {% for name in incident.affected %}<a href="/services/{{ name|urlencode }}" class="underline">{{ name }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
+{% endif %}

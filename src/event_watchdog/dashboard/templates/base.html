@@ -28,12 +28,9 @@
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-6 py-3">
       <a href="/" class="text-base font-semibold">Event Watchdog</a>
       <nav aria-label="Main" class="flex gap-5">
-        {% for key, label, href in [("overview", "Overview", "/")] %}
+        {% for key, label, href in [("overview", "Overview", "/"), ("alerts", "Alerts", "/alerts"), ("evaluation", "Evaluation", "/evaluation"), ("controls", "Controls", "/controls")] if key != "controls" or demo %}
         <a href="{{ href }}" {% if page == key %}aria-current="page"{% endif %}
            class="py-1 {{ 'border-b-2 border-series text-ink' if page == key else 'text-muted hover:text-ink' }}">{{ label }}</a>
-        {% endfor %}
-        {% for label in ["Alerts", "Evaluation", "Controls"] %}
-        <span class="cursor-not-allowed py-1 text-muted/60" title="Not built yet">{{ label }}</span>
         {% endfor %}
       </nav>
       <div id="worker" class="ml-auto text-muted" hx-get="/ui/worker" hx-trigger="every 5s">{% include "_worker.html" %}</div>
@@ -41,6 +38,17 @@
   </header>
   <main class="mx-auto max-w-7xl px-6 py-6">{% block content %}{% endblock %}</main>
   <script>
+    // Times are stored in UTC; show them in the viewer's time zone.
+    function localizeTimes() {
+      for (const el of document.querySelectorAll("time[data-local]")) {
+        const date = new Date(el.dateTime), time = date.toLocaleTimeString([], { hour12: false });
+        const today = date.toDateString() === new Date().toDateString();
+        el.textContent = el.dataset.local === "datetime" && !today ? `${date.toLocaleDateString()} ${time}` : time;
+      }
+    }
+    document.addEventListener("DOMContentLoaded", localizeTimes);
+    document.addEventListener("htmx:afterSwap", localizeTimes);
+
     // If polling fails, say so instead of silently showing old numbers.
     for (const name of ["htmx:sendError", "htmx:responseError"]) {
       document.addEventListener(name, () => {

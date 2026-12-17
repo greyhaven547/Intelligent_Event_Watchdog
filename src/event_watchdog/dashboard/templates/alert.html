@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Alert #{{ a.id }}{% endblock %}
+{% block content %}
+<a href="/alerts" class="text-muted hover:text-ink">← Alerts</a>
+<h1 class="mt-2 mb-3 text-xl font-semibold">Alert #{{ a.id }}: <a href="/services/{{ a.service|urlencode }}" class="underline decoration-muted underline-offset-4 hover:decoration-ink">{{ a.service }}</a></h1>
+<div id="alert" hx-get="/ui/alerts/{{ a.id }}" hx-trigger="every 5s">{% include "_alert.html" %}</div>
+{% endblock %}

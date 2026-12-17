@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ name }}{% endblock %}
+{% block content %}
+<a href="/" class="text-muted hover:text-ink">← Overview</a>
+<h1 class="mt-2 mb-3 text-xl font-semibold">{{ name }}</h1>
+<div hx-get="/ui/services/{{ name|urlencode }}" hx-trigger="every 5s">{% include "_service.html" %}</div>
+
+<section aria-labelledby="chart-title" class="mt-6 rounded-lg border border-line bg-panel p-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="chart-title" class="text-base font-semibold">Error rate</h2>
+    <nav aria-label="Time range" class="flex overflow-hidden rounded border border-line">
+      {% for key, (label, _) in ranges.items() %}
+      <a href="?range={{ key }}" {% if key == range %}aria-current="true"{% endif %}
+         class="px-3 py-1 {{ 'bg-line text-ink' if key == range else 'text-muted hover:text-ink' }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Legend">
+    <li class="flex items-center gap-2"><span class="h-0.5 w-5 bg-series"></span>Error rate</li>
+    <li class="flex items-center gap-2"><span class="w-5 border-t border-dashed border-muted"></span>Normal level</li>
+    <li class="flex items-center gap-2"><span class="h-3 w-5 bg-muted/25"></span>Normal range, up to the spike trigger</li>
+    <li class="flex items-center gap-2"><span class="size-2 rotate-45 bg-bad"></span>Anomaly</li>
+  </ul>
+  <div class="relative mt-3 h-72"><canvas id="chart" role="img" aria-label="Error rate of {{ name }} over time. The same numbers are in the table below."></canvas></div>
+  <p id="chart-empty" class="text-muted" hidden>No windows in this time range.</p>
+  <div class="mt-3 text-xs text-muted">Each point covers {{ bucket }} s. Times are in your time zone.</div>
+  <details class="mt-2">
+    <summary class="cursor-pointer text-xs text-muted hover:text-ink">Show the latest 20 points as a table</summary>
+    <table class="mt-2 text-left text-xs tabular-nums">
+      <thead class="text-muted"><tr>{% for h in ["Time", "Error rate", "Errors", "Log lines", "Normal", "Trigger", "Anomaly"] %}<th scope="col" class="py-1 pr-6 font-medium">{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody id="chart-rows"></tbody>
+    </table>
+  </details>
+</section>
+
+<h2 class="mt-8 text-base font-semibold">Recent errors</h2>
+<p class="text-xs text-muted">The newest lines from the stored sample, not every error.</p>
+<div id="errors" hx-get="/ui/services/{{ name|urlencode }}/errors" hx-trigger="every 5s">{% include "_service_errors.html" %}</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM" crossorigin="anonymous"></script>
+<script>
+  const CHART_URL = {{ ("/ui/services/" ~ name|urlencode ~ "/chart?range=" ~ range)|tojson }};
+  const BAD = "#dc3c3d", SERIES = "#5b9bf0", MUTED = "#9c9c9c", LINE = "#2e2e2e";
+  const pct = (v) => (v == null ? "n/a" : (v * 100).toFixed(1) + "%");
+  const clock = (ms, seconds) => new Date(ms).toLocaleTimeString([], {
+    hour: "2-digit", minute: "2-digit", second: seconds ? "2-digit" : undefined, hour12: false,
+  });
+  const line = (extra) => ({ data: [], borderWidth: 2, pointRadius: 0, pointHitRadius: 8, ...extra });
+
+  let points = [];
+  const chart = new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: { datasets: [
+      line({ key: "anomaly", clip: false, showLine: false, pointRadius: 5, pointHoverRadius: 7, pointStyle: "rectRot", backgroundColor: BAD, borderColor: "#191919" }),
+      line({ key: "ratio", borderColor: SERIES, backgroundColor: SERIES, pointHoverRadius: 4 }),
+      line({ key: "baseline", borderColor: MUTED, borderDash: [4, 4], borderWidth: 1 }),
+      line({ key: "trigger", borderWidth: 0, backgroundColor: "rgba(156,156,156,0.16)", fill: "origin" }),
+    ] },
+    options: {
+      animation: false, maintainAspectRatio: false, parsing: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { type: "linear", grid: { display: false }, border: { color: LINE },
+             afterBuildTicks: (axis) => {  // whole steps: every 3 min, 10 min or 1 h
+               const step = [180, 600, 3600].find((s) => (axis.max - axis.min) / 1000 / s < 7.5) * 1000;
+               axis.ticks = [];
+               for (let t = Math.ceil(axis.min / step) * step; t <= axis.max; t += step) axis.ticks.push({ value: t });
+             },
+             ticks: { color: MUTED, autoSkip: false, maxRotation: 0, callback: (v) => clock(v, false) } },
+        y: { beginAtZero: true, suggestedMax: 0.1, grid: { color: LINE }, border: { display: false },
+             ticks: { color: MUTED, maxTicksLimit: 6, callback: (v) => Math.round(v * 100) + "%" } },
+      },
+      plugins: { legend: { display: false }, tooltip: {
+        displayColors: false,
+        filter: (item, index) => index === 0,
+        callbacks: {
+          title: (items) => (items.length ? clock(items[0].parsed.x, true) : ""),
+          label: (item) => {
+            const p = points[item.dataIndex];
+            const rows = [`Error rate ${pct(p.ratio)} (${p.errors} of ${p.total})`,
+                          `Normal ${pct(p.baseline)}, trigger ${pct(p.trigger)}`];
+            return p.anomaly ? [...rows, "Anomaly"] : rows;
+          },
+        },
+      } },
+    },
+  });
+
+  function fillTable() {
+    document.getElementById("chart-rows").replaceChildren(...points.slice(-20).reverse().map((p) => {
+      const row = document.createElement("tr");
+      for (const text of [clock(p.t, true), pct(p.ratio), p.errors, p.total, pct(p.baseline), pct(p.trigger), p.anomaly ? "yes" : ""]) {
+        const cell = document.createElement("td");
+        cell.className = "py-0.5 pr-6";
+        cell.textContent = text;
+        row.append(cell);
+      }
+      return row;
+    }));
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch(CHART_URL);
+      if (!response.ok) throw new Error(response.status);
+      const data = await response.json();
+      points = data.points;
+      for (const set of chart.data.datasets) {
+        set.data = points.map((p) => ({ x: p.t, y: set.key === "anomaly" ? (p.anomaly ? p.ratio : null) : p[set.key] }));
+      }
+      chart.options.scales.x.min = data.from;
+      chart.options.scales.x.max = data.to;
+      chart.update();
+      document.getElementById("chart-empty").hidden = points.length > 0;
+      fillTable();
+    } catch {
+      document.dispatchEvent(new Event("htmx:sendError"));
+    }
+    setTimeout(refresh, 5000);
+  }
+  refresh();
+</script>
+{% endblock %}

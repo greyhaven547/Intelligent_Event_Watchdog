@@ -1,0 +1,83 @@
+{% from "_macros.html" import badge %}
+{% macro when(t) %}<time data-local="datetime" datetime="{{ t.isoformat() }}" title="{{ t.strftime('%Y-%m-%d %H:%M:%S') }} UTC">{{ t.strftime("%Y-%m-%d %H:%M:%S") }} UTC</time>{% endmacro %}
+<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+  {{ badge(a.severity) }}
+  <span><span class="text-muted">Status</span> <strong>{{ a.status|capitalize }}</strong></span>
+  <span><span class="text-muted">Opened</span> {{ when(a.opened_at) }}</span>
+  <span><span class="text-muted">{{ "Open for" if a.status == "open" else "Resolved after" }}</span> <strong>{{ a.opened_at|duration(a.resolved_at) }}</strong></span>
+  <span><span class="text-muted">Peak error rate</span> <strong>{{ a.peak_error_ratio|pct }}</strong></span>
+  <span><span class="text-muted">Normal</span> <strong>{{ a.baseline_error_ratio|pct }}</strong></span>
+</div>
+
+<section class="mt-6 rounded-lg border border-line bg-panel p-4">
+  <h2 class="text-base font-semibold">What happened</h2>
+  <p class="mt-2">{{ a.explanation or a.reason }}</p>
+  <p class="mt-2 text-xs text-muted">Written when the alert opened. The peak above keeps updating while the alert is open.</p>
+</section>
+
+<div class="mt-4 grid items-start gap-4 lg:grid-cols-2">
+  <section class="rounded-lg border border-line bg-panel p-4">
+    <h2 class="text-base font-semibold">Anomaly evidence</h2>
+    {% for n in a.anomalies|sort(attribute="id") %}
+    <div class="{{ 'mt-3' if loop.first else 'mt-5 border-t border-line pt-4' }}">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+        <dt class="text-muted">Score</dt><dd><strong>{{ "%.2f"|format(n.score) }}</strong> <span class="text-muted">out of 1</span></dd>
+        <dt class="text-muted">Found by</dt><dd>{{ methods.get(n.method, n.method) }}</dd>
+        {% if n.features.reasons %}<dt class="text-muted">Signals</dt><dd>{{ n.features.reasons|map("capitalize")|join(", ") }}</dd>{% endif %}
+        <dt class="text-muted">Started</dt><dd>{{ when(n.window_start) }}</dd>
+        <dt class="text-muted">Lasted</dt><dd>{{ n.window_start|duration(n.window_end) }}</dd>
+      </dl>
+      <table class="mt-3 w-full text-left tabular-nums">
+        <thead class="text-xs text-muted"><tr><th scope="col" class="py-1 font-medium">Contributing feature</th><th scope="col" class="py-1 font-medium">Value</th><th scope="col" class="py-1 font-medium">Normal</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for label, value, normal in feature_rows(n.features) %}
+          <tr><td class="py-1.5">{{ label }}</td><td class="py-1.5 font-semibold">{{ value }}</td><td class="py-1.5 text-muted">{{ normal }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="mt-2 text-xs text-muted">Values are from the latest window that reached this score, so they can be below the peak.</p>
+    </div>
+    {% else %}
+    <p class="mt-2 text-muted">No anomaly record. The error rate passed the hard ceiling, which opens an alert on its own.</p>
+    {% endfor %}
+  </section>
+
+  <section class="rounded-lg border border-line bg-panel p-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="text-base font-semibold">Webhook delivery</h2>
+      <span class="text-muted">{{ a.delivery_status|capitalize }}</span>
+    </div>
+    {% if a.deliveries %}
+    <ol class="mt-3 space-y-3 border-l border-line pl-4">
+      {% for d in a.deliveries %}
+      {% set ok = d.status_code is not none and 200 <= d.status_code < 300 %}
+      <li>
+        <div class="flex flex-wrap items-baseline gap-x-3">
+          <span class="{{ 'text-good' if ok else 'text-bad' }}" aria-hidden="true">{{ "✓" if ok else "✕" }}</span>
+          <strong>Attempt {{ d.attempt }} {{ "delivered" if ok else "failed" }}</strong>
+          <span>{{ "HTTP " ~ d.status_code if d.status_code is not none else "no response" }}</span>
+          {% if d.latency_ms is not none %}<span class="text-muted">{{ "{:,.0f}".format(d.latency_ms) }} ms</span>{% endif %}
+          <span class="ml-auto text-muted">{{ when(d.at) }}</span>
+        </div>
+        {% if d.error or d.response_snippet %}<div class="mt-1 break-all font-mono text-xs text-muted">{{ d.error or d.response_snippet }}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="mt-3 break-all text-xs text-muted">Sent to {{ a.deliveries[-1].url }}</p>
+    {% else %}
+    <p class="mt-2 text-muted">No attempt yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="mt-4 rounded-lg border border-line bg-panel p-4">
+  <h2 class="text-base font-semibold">Example error lines</h2>
+  {% if a.sample_errors %}
+  <ul class="mt-2 divide-y divide-line font-mono text-xs">
+    {% for line in a.sample_errors %}<li class="break-all py-1.5">{{ line }}</li>{% endfor %}
+  </ul>
+  <p class="mt-2 text-xs text-muted">Raw lines saved when the alert opened, up to 10.</p>
+  {% else %}
+  <p class="mt-2 text-muted">No error lines were stored for this alert.</p>
+  {% endif %}
+</section>

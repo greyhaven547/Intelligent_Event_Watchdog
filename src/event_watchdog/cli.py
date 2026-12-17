@@ -59,9 +59,30 @@ def _cmd_demo(_: argparse.Namespace) -> int:
     return 2
 
 
-def _cmd_eval(_: argparse.Namespace) -> int:
-    print("eval: not implemented yet (arrives with the evaluation harness prompt)")
-    return 2
+def _cmd_eval(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from event_watchdog.core.config import get_settings
+    from event_watchdog.core.db import init_db, make_engine, make_sessionmaker
+    from event_watchdog.evaluation.harness import run_all
+    from event_watchdog.evaluation.report import comparison, save_run, write_files
+
+    settings = get_settings()
+    engine = make_engine(settings.database_url)
+    init_db(engine)  # first, so an outdated database fails before the long run
+    checks = [s for s in args.check_seeds if s != args.seed]
+    print(f"evaluating seed {args.seed} plus check seeds {checks}; this takes a few minutes")
+    results = run_all(args.seed, checks, args.hours, settings)
+
+    main = results["main"]
+    rows = [[f"seed {args.seed}", "watchdog", "fixed", "merged"]]
+    for label, *values in rows + comparison(main["watchdog"], main["baseline"]):
+        print(f"{label:46}" + "".join(f"{v:>11}" for v in values))
+    for path in write_files(results, Path(args.out)):
+        print(f"wrote {path}")
+    print(f"saved as evaluation run {save_run(make_sessionmaker(engine), results)}")
+    engine.dispose()
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -88,6 +109,13 @@ def build_parser() -> argparse.ArgumentParser:
     demo.set_defaults(func=_cmd_demo)
 
     ev = sub.add_parser("eval", help="run the reproducible evaluation")
+    ev.add_argument("--seed", type=int, default=42)
+    ev.add_argument("--hours", type=float, default=24.0)
+    ev.add_argument(
+        "--check-seeds", type=int, nargs="*", default=[1, 2, 3, 4],
+        help="extra seeds reported next to the main one (none: just the flag)",
+    )  # fmt: skip
+    ev.add_argument("--out", default="docs", help="folder for the report and the JSON results")
     ev.set_defaults(func=_cmd_eval)
     return parser
 

@@ -28,6 +28,7 @@ from event_watchdog.dashboard.views import (
     pct,
     sparkline,
 )
+from event_watchdog.evaluation.report import columns, comparison, event_rows, pooled
 from event_watchdog.generator.incidents import IncidentType, NoiseType
 from event_watchdog.ingest.parser import ERROR_LEVELS
 from event_watchdog.models import (
@@ -35,6 +36,7 @@ from event_watchdog.models import (
     AlertStatus,
     Anomaly,
     DeliveryStatus,
+    EvalRun,
     LogEvent,
     WindowStat,
 )
@@ -343,8 +345,27 @@ def receipts_fragment(request: Request) -> HTMLResponse:
 
 
 @router.get("/evaluation")
-def evaluation_page(request: Request, settings: SettingsDep) -> HTMLResponse:
+def evaluation_page(request: Request, session: SessionDep, settings: SettingsDep) -> HTMLResponse:
     context = _page(request, settings, "evaluation")
+    run = session.scalar(select(EvalRun).order_by(EvalRun.id.desc()).limit(1))
+    context["run"] = run
+    if run is not None:
+        main = {
+            **run.config,
+            "watchdog": run.watchdog_metrics,
+            "baseline": run.baseline_metrics,
+        }
+        checks = run.config["checks"]
+        context |= {
+            "headings": columns(run.config["settings"]["fixed_threshold"]),
+            "main_rows": comparison(main["watchdog"], main["baseline"]),
+            "incidents": event_rows(main),
+            "noise_count": sum(e["kind"] == "noise" for e in main["events"]),
+            "check_seeds": [c["seed"] for c in checks],
+            "check_rows": comparison(pooled(checks, "watchdog"), pooled(checks, "baseline"))
+            if checks
+            else [],
+        }
     return templates.TemplateResponse(request, "evaluation.html", context)
 
 

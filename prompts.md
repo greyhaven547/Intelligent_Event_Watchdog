@@ -383,3 +383,34 @@ go, build the controls page then the evaluation placeholder, and we count workin
 - A test found that an empty duration returned a raw 422 error; it now shows a readable message.
 - 117 tests pass, lint is clean. Clicked through in headless Chrome: the injected payments incident opened an alert, and its webhook failed once, then succeeded.
 
+---
+
+## 15. 2026-12-17 09:11 (working time 7:50)
+
+**Prompt:**
+
+```
+complete prompt 8 and then do evaluation
+```
+
+**Plan prompt referenced:** plan.md Prompt 8 (evaluation harness), copied by the agent:
+
+```
+Build the evaluation harness, run with `uv run watchdog eval`. Plan first.
+
+- Run the generator in fast mode with a fixed seed for 24 simulated hours, with every incident type injected at least twice plus the benign noise.
+- Run the full pipeline and the fixed-threshold baseline on identical data.
+- Metrics: alert precision, incident recall, average detection delay, alert volume vs baseline, false alerts caused by benign noise.
+- Write results to the EvalRun table, docs/eval-report.md (a table plus an honest interpretation including weaknesses), and JSON. Show them on the dashboard's Evaluation page.
+- Same seed must give same numbers. Add a test.
+- Don't tune thresholds just to look good without telling me what you changed and why.
+```
+
+**Outcome:** Evaluation harness built and run (`uv run watchdog eval`, about 5.5 minutes). Results are in `docs/eval-report.md`, `docs/eval-results.json`, the EvalRun table, `GET /api/v1/eval/latest` and the Evaluation page.
+- Seeds 1 to 4 (not used in development): 40 of 40 incidents caught, 95 alerts, 50.5% precision, 0 false alerts from harmless noise, 172 s average delay. The fixed 5% threshold: 40 of 40 caught, 1,076 alerts (466 merged), 64.5% precision (22.1% merged), 115 s.
+- Seed 42: 10 of 10 caught, 19 alerts, 63.2% precision.
+- After the first run I added the merged comparison, the per-detector counts and the written interpretation. The scoring rules did not change, and both full runs gave the same numbers.
+- Weakness: about half the alerts are false. The 15 that the Isolation Forest raised alone (seeds 1 to 4) were all false.
+- Also measured 1, 3 and 4 consecutive windows (table in ADR 0003). N = 3 gave 94.1% precision with 40 of 40 caught, but 253 s average delay. **No detection setting was changed**; that is the architect's decision.
+- 123 tests pass, lint is clean, including a test that the same seed gives the same numbers in two separate processes.
+

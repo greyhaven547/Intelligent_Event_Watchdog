@@ -10,6 +10,7 @@ Intelligent Observability & Event Watchdog: parses application logs, detects err
 uv sync
 uv run watchdog dev        # http://127.0.0.1:8000/docs
 uv run watchdog generate   # 24h of labeled synthetic logs -> data/generated/
+uv run watchdog eval       # scores 5 simulated days -> docs/eval-report.md
 uv run pytest
 uv run ruff check .
 ```

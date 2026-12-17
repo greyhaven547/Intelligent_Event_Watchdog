@@ -10,7 +10,7 @@ from event_watchdog import __version__
 from event_watchdog.alerting.sink import SinkState
 from event_watchdog.alerting.webhook import WebhookDispatcher
 from event_watchdog.api.errors import register_error_handlers
-from event_watchdog.api.routes import alerts, anomalies, health, logs, services, sim
+from event_watchdog.api.routes import alerts, anomalies, evaluation, health, logs, services, sim
 from event_watchdog.core.config import Settings, get_settings
 from event_watchdog.core.db import init_db, make_engine, make_sessionmaker
 from event_watchdog.core.logging import RequestIdMiddleware, configure_logging
@@ -70,5 +70,6 @@ def create_app(
     app.include_router(anomalies.router)
     app.include_router(alerts.router)
     app.include_router(sim.router)
+    app.include_router(evaluation.router)
     app.include_router(dashboard.router)
     return app

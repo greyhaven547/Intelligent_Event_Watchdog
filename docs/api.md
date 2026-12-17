@@ -104,7 +104,7 @@ Response `201`:
 {"id": 3, "seed": 42, "created_at": "...", "watchdog": {"precision": 0, "recall": 0, "alerts": 0, "mean_delay_s": 0, "false_from_noise": 0},
  "baseline": {"precision": 0, "recall": 0, "alerts": 0, "mean_delay_s": 0, "false_from_noise": 0}}
 ```
-(Zeros are placeholders for the shape. Real values come only from `uv run watchdog eval`.) `404` if no run exists yet.
+(Zeros are placeholders for the shape. Real values come only from `uv run watchdog eval`.) Both sides also hold `correct_alerts`, `false_alerts`, `incidents`, `caught`, `max_delay_s`, `methods` (detector to [correct, false]) and `delays_s` per incident; `baseline.merged` has the same metrics with back-to-back alerts merged. `config` holds the settings, the injected events and the check-seed results. `404` if no run exists yet.
 
 ## Ops
 - `GET /healthz`: process is up, `{"status": "ok"}`.

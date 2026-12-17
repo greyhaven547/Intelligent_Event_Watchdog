@@ -1,0 +1,1644 @@
+{
+  "settings": {
+    "window_seconds": 60,
+    "consecutive_windows": 2,
+    "fixed_threshold": 0.05,
+    "min_requests": 5,
+    "min_delta": 0.02,
+    "z_threshold": 4.0,
+    "ewma_alpha": 0.3,
+    "ewma_threshold": 3.0,
+    "min_novel_errors": 2,
+    "baseline_windows": 60,
+    "min_history": 10,
+    "novelty_horizon_seconds": 600,
+    "iforest_contamination": 0.01,
+    "iforest_trees": 100,
+    "alert_cooldown_seconds": 600,
+    "resolve_windows": 5,
+    "error_ceiling": 0.5,
+    "generator_rate_scale": 1.0
+  },
+  "main": {
+    "seed": 42,
+    "hours": 24.0,
+    "lines": 438701,
+    "windows": 7200,
+    "events": [
+      {
+        "id": "N000",
+        "kind": "noise",
+        "type": "error_blip",
+        "service": "payments",
+        "start": "2026-01-05T02:34:33.800508+00:00",
+        "end": "2026-01-05T02:34:38.800508+00:00",
+        "affected": [
+          "payments"
+        ],
+        "variant": 0
+      },
+      {
+        "id": "N001",
+        "kind": "noise",
+        "type": "error_blip",
+        "service": "inventory",
+        "start": "2026-01-05T03:37:30.125738+00:00",
+        "end": "2026-01-05T03:37:35.125738+00:00",
+        "affected": [
+          "inventory"
+        ],
+        "variant": 1
+      },
+      {
+        "id": "I002",
+        "kind": "incident",
+        "type": "deploy_regression",
+        "service": "auth",
+        "start": "2026-01-05T04:47:53.164210+00:00",
+        "end": "2026-01-05T05:07:53.164210+00:00",
+        "affected": [
+          "auth"
+        ],
+        "variant": 2
+      },
+      {
+        "id": "I003",
+        "kind": "incident",
+        "type": "new_exception_signature",
+        "service": "checkout",
+        "start": "2026-01-05T06:10:24.660628+00:00",
+        "end": "2026-01-05T06:25:24.660628+00:00",
+        "affected": [
+          "checkout"
+        ],
+        "variant": 3
+      },
+      {
+        "id": "I004",
+        "kind": "incident",
+        "type": "deploy_regression",
+        "service": "gateway",
+        "start": "2026-01-05T07:15:45.348487+00:00",
+        "end": "2026-01-05T07:35:45.348487+00:00",
+        "affected": [
+          "gateway"
+        ],
+        "variant": 4
+      },
+      {
+        "id": "I005",
+        "kind": "incident",
+        "type": "dependency_timeout",
+        "service": "payments",
+        "start": "2026-01-05T08:11:18.039757+00:00",
+        "end": "2026-01-05T08:26:18.039757+00:00",
+        "affected": [
+          "payments",
+          "checkout"
+        ],
+        "variant": 5
+      },
+      {
+        "id": "N006",
+        "kind": "noise",
+        "type": "traffic_surge",
+        "service": "gateway",
+        "start": "2026-01-05T09:18:58.284405+00:00",
+        "end": "2026-01-05T09:38:58.284405+00:00",
+        "affected": [
+          "gateway"
+        ],
+        "variant": 6
+      },
+      {
+        "id": "I007",
+        "kind": "incident",
+        "type": "dependency_timeout",
+        "service": "payments",
+        "start": "2026-01-05T10:26:26.188774+00:00",
+        "end": "2026-01-05T10:41:26.188774+00:00",
+        "affected": [
+          "payments",
+          "checkout"
+        ],
+        "variant": 7
+      },
+      {
+        "id": "N008",
+        "kind": "noise",
+        "type": "error_blip",
+        "service": "gateway",
+        "start": "2026-01-05T11:56:43.831376+00:00",
+        "end": "2026-01-05T11:56:48.831376+00:00",
+        "affected": [
+          "gateway"
+        ],
+        "variant": 8
+      },
+      {
+        "id": "N009",
+        "kind": "noise",
+        "type": "error_blip",
+        "service": "payments",
+        "start": "2026-01-05T13:37:11.491684+00:00",
+        "end": "2026-01-05T13:37:16.491684+00:00",
+        "affected": [
+          "payments"
+        ],
+        "variant": 9
+      },
+      {
+        "id": "I010",
+        "kind": "incident",
+        "type": "error_spike",
+        "service": "auth",
+        "start": "2026-01-05T14:10:20.014688+00:00",
+        "end": "2026-01-05T14:20:20.014688+00:00",
+        "affected": [
+          "auth"
+        ],
+        "variant": 10
+      },
+      {
+        "id": "N011",
+        "kind": "noise",
+        "type": "error_blip",
+        "service": "payments",
+        "start": "2026-01-05T15:53:16.358952+00:00",
+        "end": "2026-01-05T15:53:21.358952+00:00",
+        "affected": [
+          "payments"
+        ],
+        "variant": 11
+      },
+      {
+        "id": "I012",
+        "kind": "incident",
+        "type": "gradual_degradation",
+        "service": "inventory",
+        "start": "2026-01-05T16:23:57.169709+00:00",
+        "end": "2026-01-05T16:53:57.169709+00:00",
+        "affected": [
+          "inventory"
+        ],
+        "variant": 12
+      },
+      {
+        "id": "N013",
+        "kind": "noise",
+        "type": "error_blip",
+        "service": "gateway",
+        "start": "2026-01-05T17:36:31.166732+00:00",
+        "end": "2026-01-05T17:36:36.166732+00:00",
+        "affected": [
+          "gateway"
+        ],
+        "variant": 13
+      },
+      {
+        "id": "N014",
+        "kind": "noise",
+        "type": "traffic_surge",
+        "service": "payments",
+        "start": "2026-01-05T19:17:53.511661+00:00",
+        "end": "2026-01-05T19:37:53.511661+00:00",
+        "affected": [
+          "payments"
+        ],
+        "variant": 14
+      },
+      {
+        "id": "I015",
+        "kind": "incident",
+        "type": "new_exception_signature",
+        "service": "gateway",
+        "start": "2026-01-05T20:36:19.264894+00:00",
+        "end": "2026-01-05T20:51:19.264894+00:00",
+        "affected": [
+          "gateway"
+        ],
+        "variant": 15
+      },
+      {
+        "id": "I016",
+        "kind": "incident",
+        "type": "error_spike",
+        "service": "auth",
+        "start": "2026-01-05T21:36:29.791650+00:00",
+        "end": "2026-01-05T21:46:29.791650+00:00",
+        "affected": [
+          "auth"
+        ],
+        "variant": 16
+      },
+      {
+        "id": "I017",
+        "kind": "incident",
+        "type": "gradual_degradation",
+        "service": "checkout",
+        "start": "2026-01-05T22:19:47.066329+00:00",
+        "end": "2026-01-05T22:49:47.066329+00:00",
+        "affected": [
+          "checkout"
+        ],
+        "variant": 17
+      }
+    ],
+    "watchdog": {
+      "methods": {
+        "both": [
+          11,
+          2
+        ],
+        "iforest": [
+          0,
+          5
+        ],
+        "stats": [
+          1,
+          0
+        ]
+      },
+      "alerts": 19,
+      "correct_alerts": 12,
+      "false_alerts": 7,
+      "false_from_noise": 0,
+      "precision": 0.6316,
+      "incidents": 10,
+      "caught": 10,
+      "recall": 1.0,
+      "mean_delay_s": 181.9,
+      "max_delay_s": 432.9,
+      "delays_s": {
+        "I002": 126.83579,
+        "I003": 215.339372,
+        "I004": 134.651513,
+        "I005": 101.960243,
+        "I007": 93.811226,
+        "I010": 99.985312,
+        "I012": 362.830291,
+        "I015": 160.735106,
+        "I016": 90.20835,
+        "I017": 432.933671
+      }
+    },
+    "baseline": {
+      "methods": {
+        "": [
+          166,
+          106
+        ]
+      },
+      "alerts": 272,
+      "correct_alerts": 166,
+      "false_alerts": 106,
+      "false_from_noise": 1,
+      "precision": 0.6103,
+      "incidents": 10,
+      "caught": 10,
+      "recall": 1.0,
+      "mean_delay_s": 109.9,
+      "max_delay_s": 340.7,
+      "delays_s": {
+        "I002": 66.83579,
+        "I003": 35.339372,
+        "I004": 74.651513,
+        "I005": 41.960243,
+        "I007": 33.811226,
+        "I010": 39.985312,
+        "I012": 182.830291,
+        "I015": 340.735106,
+        "I016": 30.20835,
+        "I017": 252.933671
+      },
+      "merged": {
+        "methods": {
+          "": [
+            28,
+            102
+          ]
+        },
+        "alerts": 130,
+        "correct_alerts": 28,
+        "false_alerts": 102,
+        "false_from_noise": 1,
+        "precision": 0.2154,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 109.9,
+        "max_delay_s": 340.7,
+        "delays_s": {
+          "I002": 66.83579,
+          "I003": 35.339372,
+          "I004": 74.651513,
+          "I005": 41.960243,
+          "I007": 33.811226,
+          "I010": 39.985312,
+          "I012": 182.830291,
+          "I015": 340.735106,
+          "I016": 30.20835,
+          "I017": 252.933671
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "seed": 1,
+      "hours": 24.0,
+      "lines": 433888,
+      "windows": 7200,
+      "events": [
+        {
+          "id": "N000",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "gateway",
+          "start": "2026-01-05T02:42:51.102443+00:00",
+          "end": "2026-01-05T02:42:56.102443+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 0
+        },
+        {
+          "id": "I001",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "checkout",
+          "start": "2026-01-05T03:41:43.850081+00:00",
+          "end": "2026-01-05T04:01:43.850081+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 1
+        },
+        {
+          "id": "N002",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "auth",
+          "start": "2026-01-05T04:47:57.883588+00:00",
+          "end": "2026-01-05T05:07:57.883588+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 2
+        },
+        {
+          "id": "N003",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "auth",
+          "start": "2026-01-05T06:12:33.568644+00:00",
+          "end": "2026-01-05T06:32:33.568644+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 3
+        },
+        {
+          "id": "I004",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "payments",
+          "start": "2026-01-05T06:47:42.501911+00:00",
+          "end": "2026-01-05T07:02:42.501911+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 4
+        },
+        {
+          "id": "I005",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "inventory",
+          "start": "2026-01-05T07:58:48.535310+00:00",
+          "end": "2026-01-05T08:08:48.535310+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 5
+        },
+        {
+          "id": "N006",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "inventory",
+          "start": "2026-01-05T09:52:16.557841+00:00",
+          "end": "2026-01-05T09:52:21.557841+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 6
+        },
+        {
+          "id": "N007",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "payments",
+          "start": "2026-01-05T11:06:22.025362+00:00",
+          "end": "2026-01-05T11:06:27.025362+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 7
+        },
+        {
+          "id": "I008",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "inventory",
+          "start": "2026-01-05T11:40:21.214166+00:00",
+          "end": "2026-01-05T12:10:21.214166+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 8
+        },
+        {
+          "id": "I009",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T13:28:49.667653+00:00",
+          "end": "2026-01-05T13:43:49.667653+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 9
+        },
+        {
+          "id": "N010",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "gateway",
+          "start": "2026-01-05T14:30:42.816134+00:00",
+          "end": "2026-01-05T14:30:47.816134+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 10
+        },
+        {
+          "id": "N011",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "checkout",
+          "start": "2026-01-05T15:22:33.051871+00:00",
+          "end": "2026-01-05T15:22:38.051871+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 11
+        },
+        {
+          "id": "N012",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "gateway",
+          "start": "2026-01-05T17:06:51.701890+00:00",
+          "end": "2026-01-05T17:06:56.701890+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 12
+        },
+        {
+          "id": "I013",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T18:14:54.218547+00:00",
+          "end": "2026-01-05T18:29:54.218547+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 13
+        },
+        {
+          "id": "I014",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "payments",
+          "start": "2026-01-05T19:04:50.157811+00:00",
+          "end": "2026-01-05T19:14:50.157811+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 14
+        },
+        {
+          "id": "I015",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "auth",
+          "start": "2026-01-05T20:38:02.127975+00:00",
+          "end": "2026-01-05T20:53:02.127975+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 15
+        },
+        {
+          "id": "I016",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "gateway",
+          "start": "2026-01-05T21:12:33.221905+00:00",
+          "end": "2026-01-05T21:42:33.221905+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 16
+        },
+        {
+          "id": "I017",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "gateway",
+          "start": "2026-01-05T22:23:22.224900+00:00",
+          "end": "2026-01-05T22:43:22.224900+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 17
+        }
+      ],
+      "watchdog": {
+        "methods": {
+          "both": [
+            11,
+            3
+          ],
+          "iforest": [
+            0,
+            5
+          ],
+          "stats": [
+            1,
+            4
+          ]
+        },
+        "alerts": 24,
+        "correct_alerts": 12,
+        "false_alerts": 12,
+        "false_from_noise": 0,
+        "precision": 0.5,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 185.2,
+        "max_delay_s": 557.5,
+        "delays_s": {
+          "I001": 76.149919,
+          "I004": 557.498089,
+          "I005": 131.46469,
+          "I008": 338.785834,
+          "I009": 70.332347,
+          "I013": 125.781453,
+          "I014": 129.842189,
+          "I015": 117.872025,
+          "I016": 206.778095,
+          "I017": 97.7751
+        }
+      },
+      "baseline": {
+        "methods": {
+          "": [
+            177,
+            107
+          ]
+        },
+        "alerts": 284,
+        "correct_alerts": 177,
+        "false_alerts": 107,
+        "false_from_noise": 2,
+        "precision": 0.6232,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 107.2,
+        "max_delay_s": 386.8,
+        "delays_s": {
+          "I001": 76.149919,
+          "I004": 17.498089,
+          "I005": 71.46469,
+          "I008": 278.785834,
+          "I009": 10.332347,
+          "I013": 65.781453,
+          "I014": 69.842189,
+          "I015": 57.872025,
+          "I016": 386.778095,
+          "I017": 37.7751
+        },
+        "merged": {
+          "methods": {
+            "": [
+              25,
+              102
+            ]
+          },
+          "alerts": 127,
+          "correct_alerts": 25,
+          "false_alerts": 102,
+          "false_from_noise": 2,
+          "precision": 0.1969,
+          "incidents": 10,
+          "caught": 10,
+          "recall": 1.0,
+          "mean_delay_s": 107.2,
+          "max_delay_s": 386.8,
+          "delays_s": {
+            "I001": 76.149919,
+            "I004": 17.498089,
+            "I005": 71.46469,
+            "I008": 278.785834,
+            "I009": 10.332347,
+            "I013": 65.781453,
+            "I014": 69.842189,
+            "I015": 57.872025,
+            "I016": 386.778095,
+            "I017": 37.7751
+          }
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "hours": 24.0,
+      "lines": 435630,
+      "windows": 7200,
+      "events": [
+        {
+          "id": "N000",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "payments",
+          "start": "2026-01-05T02:49:29.558592+00:00",
+          "end": "2026-01-05T02:49:34.558592+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 0
+        },
+        {
+          "id": "N001",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "payments",
+          "start": "2026-01-05T04:10:08.016273+00:00",
+          "end": "2026-01-05T04:10:13.016273+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 1
+        },
+        {
+          "id": "I002",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T05:06:59.992718+00:00",
+          "end": "2026-01-05T05:21:59.992718+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 2
+        },
+        {
+          "id": "N003",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "auth",
+          "start": "2026-01-05T05:55:55.168231+00:00",
+          "end": "2026-01-05T06:15:55.168231+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 3
+        },
+        {
+          "id": "I004",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T07:27:18.892311+00:00",
+          "end": "2026-01-05T07:42:18.892311+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 4
+        },
+        {
+          "id": "I005",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "gateway",
+          "start": "2026-01-05T08:17:08.444726+00:00",
+          "end": "2026-01-05T08:27:08.444726+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 5
+        },
+        {
+          "id": "I006",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "inventory",
+          "start": "2026-01-05T09:52:21.700309+00:00",
+          "end": "2026-01-05T10:07:21.700309+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 6
+        },
+        {
+          "id": "I007",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "payments",
+          "start": "2026-01-05T10:49:54.399970+00:00",
+          "end": "2026-01-05T11:19:54.399970+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 7
+        },
+        {
+          "id": "I008",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "checkout",
+          "start": "2026-01-05T11:41:00.567587+00:00",
+          "end": "2026-01-05T11:56:00.567587+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 8
+        },
+        {
+          "id": "I009",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "auth",
+          "start": "2026-01-05T12:54:50.308518+00:00",
+          "end": "2026-01-05T13:14:50.308518+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 9
+        },
+        {
+          "id": "N010",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "checkout",
+          "start": "2026-01-05T14:07:32.980329+00:00",
+          "end": "2026-01-05T14:07:37.980329+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 10
+        },
+        {
+          "id": "N011",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "payments",
+          "start": "2026-01-05T15:16:45.096867+00:00",
+          "end": "2026-01-05T15:16:50.096867+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 11
+        },
+        {
+          "id": "N012",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "payments",
+          "start": "2026-01-05T16:42:09.059737+00:00",
+          "end": "2026-01-05T16:42:14.059737+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 12
+        },
+        {
+          "id": "N013",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "checkout",
+          "start": "2026-01-05T18:13:12.202482+00:00",
+          "end": "2026-01-05T18:13:17.202482+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 13
+        },
+        {
+          "id": "I014",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "inventory",
+          "start": "2026-01-05T19:24:47.944176+00:00",
+          "end": "2026-01-05T19:44:47.944176+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 14
+        },
+        {
+          "id": "N015",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "payments",
+          "start": "2026-01-05T20:28:11.899804+00:00",
+          "end": "2026-01-05T20:48:11.899804+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 15
+        },
+        {
+          "id": "I016",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "gateway",
+          "start": "2026-01-05T21:35:22.527935+00:00",
+          "end": "2026-01-05T22:05:22.527935+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 16
+        },
+        {
+          "id": "I017",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "gateway",
+          "start": "2026-01-05T22:59:08.217676+00:00",
+          "end": "2026-01-05T23:09:08.217676+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 17
+        }
+      ],
+      "watchdog": {
+        "methods": {
+          "both": [
+            11,
+            7
+          ],
+          "iforest": [
+            0,
+            3
+          ],
+          "stats": [
+            1,
+            4
+          ]
+        },
+        "alerts": 26,
+        "correct_alerts": 12,
+        "false_alerts": 14,
+        "false_from_noise": 0,
+        "precision": 0.4615,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 156.7,
+        "max_delay_s": 397.5,
+        "delays_s": {
+          "I002": 120.007282,
+          "I004": 101.107689,
+          "I005": 111.555274,
+          "I006": 98.299691,
+          "I007": 305.60003,
+          "I008": 179.432413,
+          "I009": 69.691482,
+          "I014": 72.055824,
+          "I016": 397.472065,
+          "I017": 111.782324
+        }
+      },
+      "baseline": {
+        "methods": {
+          "": [
+            170,
+            98
+          ]
+        },
+        "alerts": 268,
+        "correct_alerts": 170,
+        "false_alerts": 98,
+        "false_from_noise": 4,
+        "precision": 0.6343,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 120.7,
+        "max_delay_s": 397.5,
+        "delays_s": {
+          "I002": 60.007282,
+          "I004": 41.107689,
+          "I005": 51.555274,
+          "I006": 158.299691,
+          "I007": 245.60003,
+          "I008": 119.432413,
+          "I009": 69.691482,
+          "I014": 12.055824,
+          "I016": 397.472065,
+          "I017": 51.782324
+        },
+        "merged": {
+          "methods": {
+            "": [
+              26,
+              88
+            ]
+          },
+          "alerts": 114,
+          "correct_alerts": 26,
+          "false_alerts": 88,
+          "false_from_noise": 4,
+          "precision": 0.2281,
+          "incidents": 10,
+          "caught": 10,
+          "recall": 1.0,
+          "mean_delay_s": 120.7,
+          "max_delay_s": 397.5,
+          "delays_s": {
+            "I002": 60.007282,
+            "I004": 41.107689,
+            "I005": 51.555274,
+            "I006": 158.299691,
+            "I007": 245.60003,
+            "I008": 119.432413,
+            "I009": 69.691482,
+            "I014": 12.055824,
+            "I016": 397.472065,
+            "I017": 51.782324
+          }
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "hours": 24.0,
+      "lines": 437079,
+      "windows": 7200,
+      "events": [
+        {
+          "id": "I000",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "payments",
+          "start": "2026-01-05T02:25:14.726880+00:00",
+          "end": "2026-01-05T02:40:14.726880+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 0
+        },
+        {
+          "id": "I001",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "checkout",
+          "start": "2026-01-05T03:26:45.071097+00:00",
+          "end": "2026-01-05T03:56:45.071097+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 1
+        },
+        {
+          "id": "I002",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T04:34:09.381615+00:00",
+          "end": "2026-01-05T04:49:09.381615+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 2
+        },
+        {
+          "id": "I003",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "payments",
+          "start": "2026-01-05T05:41:19.055941+00:00",
+          "end": "2026-01-05T06:01:19.055941+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 3
+        },
+        {
+          "id": "N004",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "auth",
+          "start": "2026-01-05T07:10:40.816184+00:00",
+          "end": "2026-01-05T07:10:45.816184+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 4
+        },
+        {
+          "id": "N005",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "auth",
+          "start": "2026-01-05T08:26:18.528688+00:00",
+          "end": "2026-01-05T08:46:18.528688+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 5
+        },
+        {
+          "id": "I006",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "payments",
+          "start": "2026-01-05T09:15:02.859886+00:00",
+          "end": "2026-01-05T09:45:02.859886+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 6
+        },
+        {
+          "id": "N007",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "auth",
+          "start": "2026-01-05T10:24:18.105463+00:00",
+          "end": "2026-01-05T10:24:23.105463+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 7
+        },
+        {
+          "id": "I008",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "gateway",
+          "start": "2026-01-05T12:15:53.068585+00:00",
+          "end": "2026-01-05T12:25:53.068585+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 8
+        },
+        {
+          "id": "I009",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "inventory",
+          "start": "2026-01-05T13:09:25.522175+00:00",
+          "end": "2026-01-05T13:19:25.522175+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 9
+        },
+        {
+          "id": "N010",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "inventory",
+          "start": "2026-01-05T14:40:38.708442+00:00",
+          "end": "2026-01-05T14:40:43.708442+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 10
+        },
+        {
+          "id": "N011",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "payments",
+          "start": "2026-01-05T15:32:39.389778+00:00",
+          "end": "2026-01-05T15:32:44.389778+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 11
+        },
+        {
+          "id": "N012",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "checkout",
+          "start": "2026-01-05T16:38:31.552640+00:00",
+          "end": "2026-01-05T16:58:31.552640+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 12
+        },
+        {
+          "id": "I013",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "auth",
+          "start": "2026-01-05T18:12:40.826649+00:00",
+          "end": "2026-01-05T18:27:40.826649+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 13
+        },
+        {
+          "id": "N014",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "inventory",
+          "start": "2026-01-05T18:45:32.601103+00:00",
+          "end": "2026-01-05T18:45:37.601103+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 14
+        },
+        {
+          "id": "N015",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "inventory",
+          "start": "2026-01-05T20:08:21.766748+00:00",
+          "end": "2026-01-05T20:08:26.766748+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 15
+        },
+        {
+          "id": "I016",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "gateway",
+          "start": "2026-01-05T21:39:07.431464+00:00",
+          "end": "2026-01-05T21:59:07.431464+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 16
+        },
+        {
+          "id": "I017",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T22:37:59.215835+00:00",
+          "end": "2026-01-05T22:52:59.215835+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 17
+        }
+      ],
+      "watchdog": {
+        "methods": {
+          "both": [
+            11,
+            2
+          ],
+          "iforest": [
+            0,
+            4
+          ],
+          "stats": [
+            1,
+            0
+          ]
+        },
+        "alerts": 18,
+        "correct_alerts": 12,
+        "false_alerts": 6,
+        "false_from_noise": 0,
+        "precision": 0.6667,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 164.3,
+        "max_delay_s": 434.9,
+        "delays_s": {
+          "I000": 345.27312,
+          "I001": 434.928903,
+          "I002": 50.618385,
+          "I003": 100.944059,
+          "I006": 237.140114,
+          "I008": 6.931415,
+          "I009": 94.477825,
+          "I013": 139.173351,
+          "I016": 112.568536,
+          "I017": 120.784165
+        }
+      },
+      "baseline": {
+        "methods": {
+          "": [
+            170,
+            78
+          ]
+        },
+        "alerts": 248,
+        "correct_alerts": 170,
+        "false_alerts": 78,
+        "false_from_noise": 3,
+        "precision": 0.6855,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 116.3,
+        "max_delay_s": 285.3,
+        "delays_s": {
+          "I000": 285.27312,
+          "I001": 254.928903,
+          "I002": 50.618385,
+          "I003": 100.944059,
+          "I006": 177.140114,
+          "I008": 66.931415,
+          "I009": 34.477825,
+          "I013": 79.173351,
+          "I016": 52.568536,
+          "I017": 60.784165
+        },
+        "merged": {
+          "methods": {
+            "": [
+              27,
+              77
+            ]
+          },
+          "alerts": 104,
+          "correct_alerts": 27,
+          "false_alerts": 77,
+          "false_from_noise": 3,
+          "precision": 0.2596,
+          "incidents": 10,
+          "caught": 10,
+          "recall": 1.0,
+          "mean_delay_s": 134.3,
+          "max_delay_s": 285.3,
+          "delays_s": {
+            "I000": 285.27312,
+            "I001": 254.928903,
+            "I002": 230.618385,
+            "I003": 100.944059,
+            "I006": 177.140114,
+            "I008": 66.931415,
+            "I009": 34.477825,
+            "I013": 79.173351,
+            "I016": 52.568536,
+            "I017": 60.784165
+          }
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "hours": 24.0,
+      "lines": 437585,
+      "windows": 7200,
+      "events": [
+        {
+          "id": "N000",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "checkout",
+          "start": "2026-01-05T02:17:02.342368+00:00",
+          "end": "2026-01-05T02:17:07.342368+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 0
+        },
+        {
+          "id": "N001",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "gateway",
+          "start": "2026-01-05T04:02:35.290854+00:00",
+          "end": "2026-01-05T04:02:40.290854+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 1
+        },
+        {
+          "id": "I002",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "auth",
+          "start": "2026-01-05T04:32:16.001081+00:00",
+          "end": "2026-01-05T04:52:16.001081+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 2
+        },
+        {
+          "id": "N003",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "gateway",
+          "start": "2026-01-05T06:09:32.300122+00:00",
+          "end": "2026-01-05T06:29:32.300122+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 3
+        },
+        {
+          "id": "I004",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "checkout",
+          "start": "2026-01-05T07:24:01.253948+00:00",
+          "end": "2026-01-05T07:39:01.253948+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 4
+        },
+        {
+          "id": "N005",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "gateway",
+          "start": "2026-01-05T08:08:29.003468+00:00",
+          "end": "2026-01-05T08:08:34.003468+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 5
+        },
+        {
+          "id": "I006",
+          "kind": "incident",
+          "type": "deploy_regression",
+          "service": "gateway",
+          "start": "2026-01-05T09:36:07.439006+00:00",
+          "end": "2026-01-05T09:56:07.439006+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 6
+        },
+        {
+          "id": "N007",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "payments",
+          "start": "2026-01-05T10:27:00.423943+00:00",
+          "end": "2026-01-05T10:27:05.423943+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 7
+        },
+        {
+          "id": "I008",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "inventory",
+          "start": "2026-01-05T11:50:45.947674+00:00",
+          "end": "2026-01-05T12:00:45.947674+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 8
+        },
+        {
+          "id": "N009",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "checkout",
+          "start": "2026-01-05T13:16:09.499201+00:00",
+          "end": "2026-01-05T13:16:14.499201+00:00",
+          "affected": [
+            "checkout"
+          ],
+          "variant": 9
+        },
+        {
+          "id": "I010",
+          "kind": "incident",
+          "type": "error_spike",
+          "service": "gateway",
+          "start": "2026-01-05T14:09:26.698882+00:00",
+          "end": "2026-01-05T14:19:26.698882+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 10
+        },
+        {
+          "id": "I011",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "payments",
+          "start": "2026-01-05T15:11:09.757794+00:00",
+          "end": "2026-01-05T15:41:09.757794+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 11
+        },
+        {
+          "id": "N012",
+          "kind": "noise",
+          "type": "traffic_surge",
+          "service": "auth",
+          "start": "2026-01-05T16:55:01.156699+00:00",
+          "end": "2026-01-05T17:15:01.156699+00:00",
+          "affected": [
+            "auth"
+          ],
+          "variant": 12
+        },
+        {
+          "id": "I013",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T18:14:04.836810+00:00",
+          "end": "2026-01-05T18:29:04.836810+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 13
+        },
+        {
+          "id": "N014",
+          "kind": "noise",
+          "type": "error_blip",
+          "service": "gateway",
+          "start": "2026-01-05T19:18:34.895332+00:00",
+          "end": "2026-01-05T19:18:39.895332+00:00",
+          "affected": [
+            "gateway"
+          ],
+          "variant": 14
+        },
+        {
+          "id": "I015",
+          "kind": "incident",
+          "type": "gradual_degradation",
+          "service": "payments",
+          "start": "2026-01-05T20:21:51.283768+00:00",
+          "end": "2026-01-05T20:51:51.283768+00:00",
+          "affected": [
+            "payments"
+          ],
+          "variant": 15
+        },
+        {
+          "id": "I016",
+          "kind": "incident",
+          "type": "new_exception_signature",
+          "service": "inventory",
+          "start": "2026-01-05T21:15:46.350485+00:00",
+          "end": "2026-01-05T21:30:46.350485+00:00",
+          "affected": [
+            "inventory"
+          ],
+          "variant": 16
+        },
+        {
+          "id": "I017",
+          "kind": "incident",
+          "type": "dependency_timeout",
+          "service": "payments",
+          "start": "2026-01-05T22:46:16.954922+00:00",
+          "end": "2026-01-05T23:01:16.954922+00:00",
+          "affected": [
+            "payments",
+            "checkout"
+          ],
+          "variant": 17
+        }
+      ],
+      "watchdog": {
+        "methods": {
+          "both": [
+            10,
+            5
+          ],
+          "iforest": [
+            0,
+            3
+          ],
+          "stats": [
+            2,
+            7
+          ]
+        },
+        "alerts": 27,
+        "correct_alerts": 12,
+        "false_alerts": 15,
+        "false_from_noise": 0,
+        "precision": 0.4444,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 181.3,
+        "max_delay_s": 428.7,
+        "delays_s": {
+          "I002": 103.998919,
+          "I004": 298.746052,
+          "I006": 112.560994,
+          "I008": 74.052326,
+          "I010": 93.301118,
+          "I011": 290.242206,
+          "I013": 115.16319,
+          "I015": 428.716232,
+          "I016": 193.649515,
+          "I017": 103.045078
+        }
+      },
+      "baseline": {
+        "methods": {
+          "": [
+            177,
+            99
+          ]
+        },
+        "alerts": 276,
+        "correct_alerts": 177,
+        "false_alerts": 99,
+        "false_from_noise": 3,
+        "precision": 0.6413,
+        "incidents": 10,
+        "caught": 10,
+        "recall": 1.0,
+        "mean_delay_s": 115.3,
+        "max_delay_s": 253.6,
+        "delays_s": {
+          "I002": 43.998919,
+          "I004": 238.746052,
+          "I006": 52.560994,
+          "I008": 14.052326,
+          "I010": 33.301118,
+          "I011": 230.242206,
+          "I013": 55.16319,
+          "I015": 188.716232,
+          "I016": 253.649515,
+          "I017": 43.045078
+        },
+        "merged": {
+          "methods": {
+            "": [
+              25,
+              96
+            ]
+          },
+          "alerts": 121,
+          "correct_alerts": 25,
+          "false_alerts": 96,
+          "false_from_noise": 3,
+          "precision": 0.2066,
+          "incidents": 10,
+          "caught": 10,
+          "recall": 1.0,
+          "mean_delay_s": 115.3,
+          "max_delay_s": 253.6,
+          "delays_s": {
+            "I002": 43.998919,
+            "I004": 238.746052,
+            "I006": 52.560994,
+            "I008": 14.052326,
+            "I010": 33.301118,
+            "I011": 230.242206,
+            "I013": 55.16319,
+            "I015": 188.716232,
+            "I016": 253.649515,
+            "I017": 43.045078
+          }
+        }
+      }
+    }
+  ]
+}

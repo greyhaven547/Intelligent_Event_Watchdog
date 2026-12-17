@@ -553,3 +553,32 @@ subtract waiting time add 2 hr break in that long elpsed time yesterdya
 **Plan prompt referenced:** none.
 
 **Outcome:** 2 hours subtracted from the working time. Deck slide 11, its timeline and the PDF updated: about 9 of the 16 hours. The rest of that gap and this morning's 53 idle minutes are still counted. No code changed.
+
+---
+
+## 22. 2026-12-17 12:50 (working time 9:29)
+
+**Prompt:**
+
+```
+Create submission/tag-summary.md with my Tag name: [NAME] and this Profile Summary, verbatim: [paste the summary text]. Move my Tagle screenshots, the Tag image and the answers text file from my Downloads folder into submission/tagle/. Then run the final audit (Prompt 12), make sure prompts.md, the deck (Markdown and PDF), the README and submission/teardown.md are committed, and push to the public repo. 
+
+AI Operator
+AI Ready readiness · Operator fluency
+
+Next focus: You're operating fluently with AI; let's lift your peers -- share a workflow or mentor someone earlier in the journey.
+
+How this was worked out
+Your stage is assigned automatically. Sage, an AI model, scored the five dimensions from your conversation; their average sets your readiness tier. Your fluency tier comes from what you told us you do: you use AI daily, across 7 tools, with 4 ways of checking its output, and scored 91 on the quiz's skills questions. Your stage is the cell where the two tiers meet.
+
+This is a self-report snapshot for your own development, not a validated measurement, and no stage is better than another: each is a place to start from. The dimensions come largely from Western research samples, so read your profile with your own context in mind. Deciding not to use AI for something, for a reason you can state, is good judgment and does not count against you.
+```
+
+**Plan prompt referenced:** plan.md Prompt 12 (reproduced in entry 19).
+
+**Outcome:** `submission/tag-summary.md` created (Tag: Architect, stage: AI Operator) and the final audit run on a fresh clone of the public GitHub repo.
+- The prompt still had its `[NAME]` and summary placeholders. The agent took the Tag name from the Tagle image and the summary from the pasted text.
+- The Tag image and the answers file were in the project folder, not Downloads; both are now in `submission/tagle/`. No Tagle screenshots were found in Downloads. The answers file is personal, so it stays out of git until the architect decides.
+- Pass: public repo, CI green on Linux and Windows, README steps, lint, 129 tests, demo, deck, no secrets in files or history. The evaluation was not rerun: the code and results are the same as in the earlier clean-clone run.
+- Still failing: this log misses the prompt from 2026-12-16 11:33 and has a garbled entry at 15:18.
+- README and deck updated: five timed demo runs took 8 to 20 s, and the build time is about 9.5 hours. Committed locally, but the push was refused: Git on this laptop is signed in to GitHub as another account without write access. The architect needs to push.

@@ -152,7 +152,7 @@ Runs on one laptop, with no cloud account or API key.
 1. Run `uv run watchdog demo` and wait a minute.
 2. On Controls, make the webhook fail its first attempt.
 3. Inject an error spike into `payments`.
-4. Open the alert. In four runs it arrived after 14 to 20 seconds.
+4. Open the alert. In five runs it arrived after 8 to 20 seconds.
 
 </div>
 
@@ -241,9 +241,9 @@ The model agreed on 43 of 48 correct alerts, but all 15 alerts it raised alone w
 
 ---
 
-# The build has taken about 9 of the 16 hours allowed
+# The build has taken about 9.5 of the 16 hours allowed
 
-![w:1136 Timeline of the build in working hours, from design to final audit, with two grey waiting periods](images/timeline.svg)
+![w:1136 Timeline of the build in working hours, from design to final audit, with three grey waiting periods](images/timeline.svg)
 
 <p class="muted">Over the 4 to 6 hour goal, within the limit. Grey: almost no activity in the session, but still counted. The overnight break and a 2-hour break on day one are not counted. Each bar includes my review and replies.</p>
 

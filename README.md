@@ -63,7 +63,7 @@ Then try this:
 
 1. Open the dashboard and wait about a minute. Five services should be listed.
 2. On **Controls**, set the webhook receiver to fail the first attempt, then inject an error spike into `payments`.
-3. Watch **Alerts**. In four test runs the alert opened 14 to 20 s after the incident started. A warning or two may already be listed: those are false alerts from the simulated history.
+3. Watch **Alerts**. In five test runs the alert opened 8 to 20 s after the incident started. A warning or two may already be listed: those are false alerts from the simulated history.
 4. Open the alert to see the explanation, sample errors, and the webhook failing once and then succeeding.
 
 The demo uses its own database, `data/demo.db`, and **recreates it at every start**. If port 8000 is taken, add `--port 8001`.
